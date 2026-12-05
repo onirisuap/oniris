@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ONIRIS · aggiorna pursue.json dai file ufficiali PURSUE (war.gov/UFO).
 Gira su GitHub Actions. Non copia i documenti: salva solo titolo, metadati e link ufficiale."""
-import csv, io, json, os, re, sys, urllib.request, datetime
+import csv, io, json, os, re, sys, urllib.request, urllib.parse, datetime
 
 SRC = 'https://www.war.gov/Portals/1/Interactive/2026/UFO/uap-data.csv'
 OUT = 'pursue.json'
@@ -77,11 +77,48 @@ def telegram(text):
     try: urllib.request.urlopen(req, timeout=20)
     except Exception as e: print('Telegram non inviato:', e)
 
+def _get(url, headers, timeout=60):
+    req = urllib.request.Request(url, headers=headers)
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read().decode('utf-8-sig', errors='replace')
+
+def _pulisci(text):
+    # Taglia eventuali intestazioni aggiunte dai servizi di lettura: il CSV parte dalla riga con 'Release Date'.
+    i = text.find('Featured')
+    j = text.find('Release Date')
+    if j < 0: return None
+    k = text.rfind('\n', 0, i if 0 <= i < j else j) + 1
+    return text[k:]
+
+def scarica():
+    t = datetime.datetime.now().strftime('%Y%m%d%H')
+    full = {'User-Agent': UA, 'Accept': 'text/csv,text/plain,*/*;q=0.8', 'Accept-Language': 'en-US,en;q=0.9',
+            'Referer': 'https://www.war.gov/UFO/', 'Cache-Control': 'no-cache'}
+    strade = [
+        ('diretta', SRC + '?t=' + t, full),
+        ('diretta senza parametri', SRC, full),
+        ('lettore r.jina.ai', 'https://r.jina.ai/' + SRC, {'User-Agent': UA, 'X-Return-Format': 'text', 'Accept': 'text/plain'}),
+        ('lettore allorigins', 'https://api.allorigins.win/raw?url=' + urllib.parse.quote(SRC, safe=''), {'User-Agent': UA}),
+    ]
+    for nome, url, h in strade:
+        try:
+            text = _pulisci(_get(url, h))
+            if text and text.count('\n') > 5:
+                print(f'Download riuscito via: {nome}')
+                return text
+            print(f'{nome}: risposta senza dati CSV')
+        except Exception as e:
+            print(f'{nome}: {type(e).__name__} {e}')
+    return None
+
 def main():
     if len(sys.argv) > 1: text = open(sys.argv[1], encoding='utf-8-sig').read()
     else:
-        req = urllib.request.Request(SRC + '?t=' + datetime.datetime.now().strftime('%Y%m%d%H'), headers={'User-Agent': UA, 'Accept': 'text/csv,*/*'})
-        text = urllib.request.urlopen(req, timeout=60).read().decode('utf-8-sig')
+        text = scarica()
+        if text is None:
+            # Nessuna strada ha funzionato: il sito resta con i dati precedenti, il giro non va in errore.
+            print('::warning::Download PURSUE non riuscito da nessuna strada. Dati invariati, riprovo al prossimo giro.')
+            return
     data, unknown = build(text)
     old = None
     if os.path.exists(OUT):
