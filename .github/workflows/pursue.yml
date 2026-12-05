@@ -2,7 +2,7 @@ name: Aggiorna PURSUE
 
 on:
   schedule:
-    - cron: '17 * * * *'
+    - cron: '17 */6 * * *'
   workflow_dispatch:
 
 permissions:
@@ -25,5 +25,9 @@ jobs:
         run: |
           git config user.name "ONIRIS bot"
           git config user.email "onirisuap@users.noreply.github.com"
-          git add pursue.json
-          git diff --cached --quiet || (git commit -m "PURSUE: aggiornamento automatico" && git push)
+          if [ -f pursue.json ]; then
+            git add pursue.json
+            git diff --cached --quiet || (git commit -m "PURSUE: aggiornamento automatico" && git push)
+          else
+            echo "Nessun pursue.json da salvare."
+          fi
