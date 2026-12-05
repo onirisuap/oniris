@@ -45,7 +45,7 @@
         var name = n.a[k][0], val = evalAttr(n.a[k][1], scope);
         if (name.indexOf('hint-') === 0) continue;
         if (name === 'ref') { vn.ref = val; continue; }
-        if (name.length > 2 && name.slice(0, 2) === 'on' && typeof val === 'function') { vn.on[name.slice(2)] = val; continue; }
+        if (name.length > 2 && name.slice(0, 2) === 'on' && typeof val === 'function') { vn.on[name.slice(2).toLowerCase()] = val; continue; }
         vn.a[name] = val;
       }
       build(n.c, scope, vn.c);
