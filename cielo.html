@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ONIRIS — Il cielo sopra di te</title>
+<meta name="description" content="Il cielo di stanotte calcolato nel tuo browser: pianeti, stelle, Luna e cosa escludere prima di segnalare un avvistamento.">
+<meta name="theme-color" content="#04080E">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://onirisuap.pages.dev/cielo.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ONIRIS">
+<meta property="og:title" content="ONIRIS — Il cielo sopra di te">
+<meta property="og:description" content="Il cielo di stanotte calcolato nel tuo browser: pianeti, stelle, Luna e cosa escludere prima di segnalare un avvistamento.">
+<meta property="og:url" content="https://onirisuap.pages.dev/cielo.html">
+<meta property="og:image" content="https://onirisuap.pages.dev/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link href="https://fonts.bunny.net/css?family=space-grotesk:400,500,600,700|inter:400,500,600|jetbrains-mono:400,500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#03060B}
+a{color:#7FE3D6;text-decoration:none}a:hover{color:#B5F2EA}
+button,select,input{font-family:Inter,system-ui,sans-serif}
+@media (max-width: 900px){.side{display:none !important}}
+</style>
+<style>
+@media (max-width: 1100px){
+ header nav{flex-wrap:nowrap !important;overflow-x:auto;min-width:0;gap:16px !important;scrollbar-width:none;white-space:nowrap}
+ header nav::-webkit-scrollbar{display:none}
+ header [role=group]{display:none !important}
+ div[style*="minmax(min(240px"]{grid-auto-flow:column;grid-template-columns:none !important;grid-auto-columns:minmax(230px,1fr);overflow-x:auto;scrollbar-width:none}
+}
+@media (max-width: 900px){article.side{display:flex !important;top:auto !important;left:12px !important;right:12px !important;bottom:12px !important;width:auto !important;max-height:62vh;z-index:6 !important;box-shadow:0 -10px 40px #000A}}
+@media (max-width: 700px){header a[href*="sostieni"]{display:none !important} header{gap:12px !important}}
+</style>
+<noscript><style>#app{display:none}</style></noscript>
+</head>
+<body>
+<noscript><p style="color:#E6EDF7;font-family:system-ui;padding:24px">ONIRIS ha bisogno di JavaScript attivo per mostrare il globo e le schede.</p></noscript>
+<div id="app"></div>
+<script src="dc.js"></script>
+<script>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.CITIES = [['Roma', 41.9, 12.5], ['Londra', 51.5, -0.13], ['Parigi', 48.86, 2.35], ['Madrid', 40.42, -3.7], ['Mosca', 55.75, 37.62], ['Il Cairo', 30.04, 31.24], ['Dubai', 25.2, 55.27], ['Nuova Delhi', 28.61, 77.21], ['Pechino', 39.9, 116.4], ['Tokyo', 35.68, 139.69], ['Sydney', -33.87, 151.21], ['Auckland', -36.85, 174.76], ['Johannesburg', -26.2, 28.05], ['San Paolo', -23.55, -46.63], ['Buenos Aires', -34.6, -58.38], ['Città del Messico', 19.43, -99.13], ['New York', 40.71, -74.0], ['Los Angeles', 34.05, -118.24], ['Reykjavík', 64.15, -21.94]];
+    this.state = { city: 0, off: 0, custom: null, geoNote: 'Facoltativo. Il calcolo avviene sul tuo dispositivo.' };
+    this.STARS = [['Sirio', 101.29, -16.72, -1.4], ['Canopo', 95.99, -52.7, -0.7], ['Arturo', 213.92, 19.18, 0], ['Vega', 279.23, 38.78, 0], ['Capella', 79.17, 46.0, 0.1], ['Rigel', 78.63, -8.2, 0.1], ['Procione', 114.83, 5.22, 0.4], ['Betelgeuse', 88.79, 7.41, 0.5], ['Achernar', 24.43, -57.24, 0.5], ['Altair', 297.7, 8.87, 0.8], ['Aldebaran', 68.98, 16.51, 0.9], ['Antares', 247.35, -26.43, 1.0], ['Spica', 201.3, -11.16, 1.0], ['Polluce', 116.33, 28.03, 1.1], ['Fomalhaut', 344.41, -29.62, 1.2], ['Deneb', 310.36, 45.28, 1.3], ['Regolo', 152.09, 11.97, 1.4], ['Acrux', 186.65, -63.1, 0.8], ['Castore', 113.65, 31.89, 1.6], ['Bellatrix', 81.28, 6.35, 1.6], ['Alnilam', 84.05, -1.2, 1.7], ['Alnitak', 85.19, -1.94, 1.8], ['Mintaka', 83.0, -0.3, 2.2], ['Saiph', 86.94, -9.67, 2.1], ['Polare', 37.95, 89.26, 2.0], ['Dubhe', 165.93, 61.75, 1.8], ['Merak', 165.46, 56.38, 2.4], ['Phecda', 178.46, 53.69, 2.4], ['Megrez', 183.86, 57.03, 3.3], ['Alioth', 193.51, 55.96, 1.8], ['Mizar', 200.98, 54.93, 2.2], ['Alkaid', 206.89, 49.31, 1.9], ['Mirfak', 51.08, 49.86, 1.8], ['Elnath', 81.57, 28.61, 1.7]];
+    this.LINES = [['Betelgeuse', 'Bellatrix'], ['Bellatrix', 'Mintaka'], ['Mintaka', 'Alnilam'], ['Alnilam', 'Alnitak'], ['Alnitak', 'Betelgeuse'], ['Alnitak', 'Saiph'], ['Mintaka', 'Rigel'], ['Dubhe', 'Merak'], ['Merak', 'Phecda'], ['Phecda', 'Megrez'], ['Megrez', 'Dubhe'], ['Megrez', 'Alioth'], ['Alioth', 'Mizar'], ['Mizar', 'Alkaid']];
+    this.PL = { mercury: ['Mercurio', '#D8CFBF'], venus: ['Venere', '#FFF3C4'], mars: ['Marte', '#FF8A5B'], jupiter: ['Giove', '#F6D7A0'], saturn: ['Saturno', '#E8D39A'] };
+    this.setCanvas = (el) => { this.cv = el; if (el && !this.running) { this.running = true; this.frame(); } };
+    this.onCity = (e) => this.setState({ city: +e.target.value, custom: null });
+    this.onOff = (e) => this.setState({ off: +e.target.value });
+    this.geo = () => {
+      if (!navigator.geolocation) { this.setState({ geoNote: 'Il browser non permette di leggere la posizione.' }); return; }
+      navigator.geolocation.getCurrentPosition(p => this.setState({ custom: [p.coords.latitude, p.coords.longitude], geoNote: 'Posizione usata solo su questo dispositivo.' }), () => this.setState({ geoNote: 'Posizione non disponibile: scegli una città.' }));
+    };
+  }
+  componentDidMount() { this.tick = setInterval(() => this.forceUpdate(), 30000); }
+  componentWillUnmount() { clearInterval(this.tick); cancelAnimationFrame(this.raf); this.cv = null; this.running = false; }
+  loc() { const s = this.state; if (s.custom) return { n: 'La tua posizione', lat: s.custom[0], lon: s.custom[1] }; const c = this.CITIES[s.city]; return { n: c[0], lat: c[1], lon: c[2] }; }
+  sky(date, lat, lon) {
+    const R = Math.PI / 180, rev = x => ((x % 360) + 360) % 360;
+    const d = date.getTime() / 864e5 - 10956, ut = date.getUTCHours() + date.getUTCMinutes() / 60 + date.getUTCSeconds() / 3600;
+    const EL = {
+      sun: [0, 0, 282.9404 + 4.70935e-5 * d, 1, 0.016709 - 1.151e-9 * d, 356.047 + 0.9856002585 * d],
+      moon: [125.1228 - 0.0529538083 * d, 5.1454, 318.0634 + 0.1643573223 * d, 60.2666, 0.0549, 115.3654 + 13.0649929509 * d],
+      mercury: [48.3313 + 3.24587e-5 * d, 7.0047 + 5e-8 * d, 29.1241 + 1.01444e-5 * d, 0.387098, 0.205635 + 5.59e-10 * d, 168.6562 + 4.0923344368 * d],
+      venus: [76.6799 + 2.4659e-5 * d, 3.3946 + 2.75e-8 * d, 54.891 + 1.38374e-5 * d, 0.72333, 0.006773 - 1.302e-9 * d, 48.0052 + 1.6021302244 * d],
+      mars: [49.5574 + 2.11081e-5 * d, 1.8497 - 1.78e-8 * d, 286.5016 + 2.92961e-5 * d, 1.523688, 0.093405 + 2.516e-9 * d, 18.6021 + 0.5240207766 * d],
+      jupiter: [100.4542 + 2.76854e-5 * d, 1.303 - 1.557e-7 * d, 273.8777 + 1.64505e-5 * d, 5.20256, 0.048498 + 4.469e-9 * d, 19.895 + 0.0830853001 * d],
+      saturn: [113.6634 + 2.3898e-5 * d, 2.4886 - 1.081e-7 * d, 339.3939 + 2.97661e-5 * d, 9.55475, 0.055546 - 9.499e-9 * d, 316.967 + 0.0334442282 * d]
+    };
+    const kep = (M, e) => { let E = M + e / R * Math.sin(M * R) * (1 + e * Math.cos(M * R)); for (let i = 0; i < 8; i++) E = E - (E - e / R * Math.sin(E * R) - M) / (1 - e * Math.cos(E * R)); return E; };
+    const helio = (k) => { const [N, i, w, a, e, M0] = EL[k], M = rev(M0), E = kep(M, e); const xv = a * (Math.cos(E * R) - e), yv = a * Math.sqrt(1 - e * e) * Math.sin(E * R), v = Math.atan2(yv, xv) / R, r = Math.hypot(xv, yv);
+      return [r * (Math.cos(N * R) * Math.cos((v + w) * R) - Math.sin(N * R) * Math.sin((v + w) * R) * Math.cos(i * R)), r * (Math.sin(N * R) * Math.cos((v + w) * R) + Math.cos(N * R) * Math.sin((v + w) * R) * Math.cos(i * R)), r * Math.sin((v + w) * R) * Math.sin(i * R), M]; };
+    const sN = EL.sun, sM = rev(sN[5]), sE = kep(sM, sN[4]), sxv = Math.cos(sE * R) - sN[4], syv = Math.sqrt(1 - sN[4] * sN[4]) * Math.sin(sE * R), slon = rev(Math.atan2(syv, sxv) / R + sN[2]), sr = Math.hypot(sxv, syv);
+    const xs = sr * Math.cos(slon * R), ys = sr * Math.sin(slon * R), ecl = (23.4393 - 3.563e-7 * d) * R;
+    const toEq = (x, y, z) => { const ye = y * Math.cos(ecl) - z * Math.sin(ecl), ze = y * Math.sin(ecl) + z * Math.cos(ecl); return [rev(Math.atan2(ye, x) / R), Math.atan2(ze, Math.hypot(x, ye)) / R]; };
+    const lst = rev(sM + sN[2] + 180 + ut * 15 + lon);
+    const hor = (ra, dec) => { const ha = (lst - ra) * R, x = Math.cos(ha) * Math.cos(dec * R), y = Math.sin(ha) * Math.cos(dec * R), z = Math.sin(dec * R); const xh = x * Math.sin(lat * R) - z * Math.cos(lat * R), zh = x * Math.cos(lat * R) + z * Math.sin(lat * R); return [Math.asin(zh) / R, rev(Math.atan2(y, xh) / R + 180)]; };
+    const out = [];
+    const sunH = hor(...toEq(xs, ys, 0)); out.push({ k: 'sun', n: 'Sole', alt: sunH[0], az: sunH[1] });
+    const mh = helio('moon'), Mm = mh[3]; let mlon = Math.atan2(mh[1], mh[0]) / R, mlat = Math.atan2(mh[2], Math.hypot(mh[0], mh[1])) / R;
+    const Ls = rev(sM + sN[2]), Lm = rev(EL.moon[0] + EL.moon[2] + Mm), Dd = Lm - Ls, F = Lm - EL.moon[0];
+    mlon += -1.274 * Math.sin((Mm - 2 * Dd) * R) + 0.658 * Math.sin(2 * Dd * R) - 0.186 * Math.sin(sM * R) - 0.059 * Math.sin((2 * Mm - 2 * Dd) * R) - 0.057 * Math.sin((Mm - 2 * Dd + sM) * R) + 0.053 * Math.sin((Mm + 2 * Dd) * R) + 0.046 * Math.sin((2 * Dd - sM) * R) + 0.041 * Math.sin((Mm - sM) * R);
+    mlat += -0.173 * Math.sin((F - 2 * Dd) * R) - 0.055 * Math.sin((Mm - F - 2 * Dd) * R) - 0.046 * Math.sin((Mm + F - 2 * Dd) * R);
+    const mH = hor(...toEq(Math.cos(mlon * R) * Math.cos(mlat * R), Math.sin(mlon * R) * Math.cos(mlat * R), Math.sin(mlat * R)));
+    const el = rev(mlon - slon), frac = (1 - Math.cos(el * R)) / 2;
+    out.push({ k: 'moon', n: 'Luna', alt: mH[0], az: mH[1], frac, wax: el < 180 });
+    for (const k of Object.keys(this.PL)) { const h = helio(k); out.push({ k: 'pl', id: k, n: this.PL[k][0], col: this.PL[k][1], alt: 0, az: 0, eq: toEq(h[0] + xs, h[1] + ys, h[2]) }); }
+    out.forEach(o => { if (o.eq) { const a = hor(o.eq[0], o.eq[1]); o.alt = a[0]; o.az = a[1]; } });
+    for (const s of this.STARS) { const a = hor(s[1], s[2]); out.push({ k: 'star', n: s[0], mag: s[3], alt: a[0], az: a[1] }); }
+    return out;
+  }
+  dir(az) { return ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'][Math.round(az / 45) % 8]; }
+  frame() {
+    const cv = this.cv; if (!cv) { this.running = false; return; }
+    const ctx = cv.getContext('2d'), dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+    if (W && cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    const now = performance.now();
+    if (!this.cache || now - this.cacheT > 2000 || this.cacheKey !== JSON.stringify([this.state.city, this.state.off, this.state.custom])) {
+      const L = this.loc(); this.cache = this.sky(new Date(Date.now() + this.state.off * 3600e3), L.lat, L.lon); this.cacheT = now; this.cacheKey = JSON.stringify([this.state.city, this.state.off, this.state.custom]);
+    }
+    const objs = this.cache, cx = W / 2, cy = 64 + (H - 64) / 2, Rr = Math.max(150, Math.min((W - 700) / 2, (H - 64) / 2 - 40, 380));
+    const P = (alt, az) => { const r = Rr * (90 - alt) / 90, a = az * Math.PI / 180; return [cx - r * Math.sin(a), cy - r * Math.cos(a)]; };
+    const sun = objs.find(o => o.k === 'sun');
+    const day = sun.alt > -6, twi = sun.alt > -18 && !day;
+    let g = ctx.createRadialGradient(cx, cy, 0, cx, cy, Rr);
+    g.addColorStop(0, day ? '#1C3A5A' : twi ? '#0C1A30' : '#050B16'); g.addColorStop(1, day ? '#2B5277' : twi ? '#16284A' : '#0A1424');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, Rr, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(127,227,214,0.10)'; ctx.lineWidth = 1;
+    [30, 60].forEach(a => { ctx.beginPath(); ctx.arc(cx, cy, Rr * (90 - a) / 90, 0, 7); ctx.stroke(); });
+    for (let az = 0; az < 360; az += 45) { const [x, y] = P(0, az); ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x, y); ctx.stroke(); }
+    ctx.strokeStyle = 'rgba(127,227,214,0.5)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(cx, cy, Rr, 0, 7); ctx.stroke();
+    const byName = {}; objs.forEach(o => byName[o.n] = o);
+    ctx.strokeStyle = 'rgba(155,190,255,0.28)'; ctx.lineWidth = 1;
+    for (const [a, b] of this.LINES) { const A = byName[a], B = byName[b]; if (A.alt > 0 && B.alt > 0) { const p = P(A.alt, A.az), q = P(B.alt, B.az); ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); } }
+    const tw = now / 400;
+    ctx.font = '11px "JetBrains Mono", monospace'; ctx.textAlign = 'left';
+    for (const o of objs) {
+      if (o.alt <= 0 || o.k === 'sun') continue;
+      const [x, y] = P(o.alt, o.az);
+      if (o.k === 'star') {
+        const r = Math.max(0.8, 2.8 - o.mag * 0.7) * (day ? 0.6 : 1), a = day ? 0.25 : 0.75 + 0.25 * Math.sin(tw + o.az);
+        ctx.fillStyle = 'rgba(230,237,247,' + a.toFixed(2) + ')'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+        if (o.mag < 0.6 && !day) { ctx.fillStyle = 'rgba(169,182,202,0.7)'; ctx.fillText(o.n, x + 6, y + 4); }
+      } else if (o.k === 'pl') {
+        const halo = ctx.createRadialGradient(x, y, 0, x, y, 16); halo.addColorStop(0, o.col + 'AA'); halo.addColorStop(1, o.col + '00');
+        ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(x, y, 16, 0, 7); ctx.fill();
+        ctx.fillStyle = o.col; ctx.beginPath(); ctx.arc(x, y, 4, 0, 7); ctx.fill();
+        ctx.font = '600 12px "JetBrains Mono", monospace'; ctx.fillStyle = o.col; ctx.fillText(o.n.toUpperCase(), x + 9, y + 4); ctx.font = '11px "JetBrains Mono", monospace';
+      } else if (o.k === 'moon') {
+        const halo = ctx.createRadialGradient(x, y, 0, x, y, 34); halo.addColorStop(0, 'rgba(242,238,220,0.35)'); halo.addColorStop(1, 'rgba(242,238,220,0)');
+        ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(x, y, 34, 0, 7); ctx.fill();
+        ctx.fillStyle = '#2A2C30'; ctx.beginPath(); ctx.arc(x, y, 10, 0, 7); ctx.fill();
+        ctx.save(); ctx.beginPath(); ctx.arc(x, y, 10, 0, 7); ctx.clip();
+        ctx.fillStyle = '#F2EEDC'; const off = (1 - 2 * o.frac) * 20 * (o.wax ? 1 : -1);
+        ctx.beginPath(); ctx.arc(x, y, 10, 0, 7); ctx.fill();
+        ctx.fillStyle = '#2A2C30'; ctx.beginPath(); ctx.arc(x - off, y, 10, 0, 7); ctx.fill(); ctx.restore();
+        ctx.font = '600 12px "JetBrains Mono", monospace'; ctx.fillStyle = '#F2EEDC'; ctx.fillText('LUNA ' + Math.round(o.frac * 100) + '%', x + 15, y + 4); ctx.font = '11px "JetBrains Mono", monospace';
+      }
+    }
+    ctx.font = '600 14px "Space Grotesk", sans-serif'; ctx.fillStyle = '#7FE3D6'; ctx.textAlign = 'center';
+    [['N', 0], ['E', 90], ['S', 180], ['O', 270]].forEach(([t, az]) => { const r = Rr + 18, a = az * Math.PI / 180; ctx.fillText(t, cx - r * Math.sin(a), cy - r * Math.cos(a) + 5); });
+    ctx.font = '11px "JetBrains Mono", monospace'; ctx.fillStyle = 'rgba(169,182,202,0.8)';
+    ctx.fillText('ZENIT', cx, cy - 6);
+    const L = this.loc(), t = new Date(Date.now() + this.state.off * 3600e3);
+    ctx.fillText((L.n + ' · ' + Math.abs(L.lat).toFixed(1) + '°' + (L.lat >= 0 ? 'N' : 'S') + ' ' + Math.abs(L.lon).toFixed(1) + '°' + (L.lon >= 0 ? 'E' : 'O') + ' · UTC ' + t.toISOString().slice(11, 16) + (day ? ' · È GIORNO: SI VEDONO SOLO GLI OGGETTI PIÙ LUMINOSI' : twi ? ' · CREPUSCOLO' : '')).toUpperCase(), cx, cy + Rr + 44);
+    this.raf = requestAnimationFrame(() => this.frame());
+  }
+  renderVals() {
+    const s = this.state, L = this.loc(), objs = this.sky(new Date(Date.now() + s.off * 3600e3), L.lat, L.lon);
+    const vis = objs.filter(o => (o.k === 'pl') && o.alt > 0).sort((a, b) => b.alt - a.alt);
+    const m = objs.find(o => o.k === 'moon');
+    const h = Math.floor(s.off), mi = Math.round((s.off - h) * 60);
+    return {
+      setCanvas: this.setCanvas, onCity: this.onCity, onOff: this.onOff, geo: this.geo, geoNote: s.geoNote, off: s.off,
+      cities: this.CITIES.map((c, i) => ({ i, n: c[0], on: !s.custom && i === s.city })),
+      timeLabel: s.off === 0 ? 'adesso' : 'tra ' + h + ' h' + (mi ? ' ' + mi + ' min' : ''),
+      vis: vis.map(o => ({ n: o.n, where: Math.round(o.alt) + '° · ' + this.dir(o.az), dot: 'width: 10px; height: 10px; border-radius: 50%; background: ' + o.col + '; box-shadow: 0 0 8px ' + o.col + ';' })),
+      none: vis.length === 0,
+      moon: (m.wax ? 'Crescente' : 'Calante') + ', illuminata al ' + Math.round(m.frac * 100) + '% · ' + (m.alt > 0 ? 'alta ' + Math.round(m.alt) + '° verso ' + this.dir(m.az) : 'sotto l\'orizzonte')
+    };
+  }
+}
+DC.mount(Component, ["\n",{"t":"div","a":[["style","position: relative; height: 100vh; min-height: 760px; overflow: hidden; font-family: Inter, system-ui, sans-serif; color: #E6EDF7; background: radial-gradient(900px 700px at 50% 52%, #0A1828 0%, #03060B 75%);"]],"c":["\n",{"t":"canvas","a":[["ref","{{setCanvas}}"],["role","img"],["aria-label","Mappa del cielo calcolata per la posizione scelta"],["style","position: absolute; inset: 0; width: 100%; height: 100%; display: block;"]],"c":[]},"\n",{"t":"div","a":[["style","position: absolute; top: 0; left: 0; right: 0; z-index: 3;"]],"c":["\n",{"t":"header","a":[["style","position: sticky; top: 0; z-index: 5; background: #05090FF0; backdrop-filter: blur(10px); border-bottom: 1px solid #172233;"]],"c":["\n",{"t":"div","a":[["style","max-width: 1440px; margin: 0 auto; height: 64px; padding: 0 20px; display: flex; align-items: center; gap: 24px; box-sizing: border-box;"]],"c":["\n",{"t":"a","a":[["href","index.html"],["style","display: flex; align-items: center; gap: 10px; color: #E6EDF7;"]],"c":["\n",{"t":"svg","a":[["width","30"],["height","30"],["viewBox","0 0 34 34"],["aria-hidden","true"]],"c":[{"t":"circle","a":[["cx","17"],["cy","17"],["r","6"],["fill","none"],["stroke","#7FE3D6"],["stroke-width","2"]],"c":[],"svg":1},{"t":"ellipse","a":[["cx","17"],["cy","17"],["rx","15"],["ry","6"],["fill","none"],["stroke","#7FE3D6"],["stroke-width","1.2"],["transform","rotate(-24 17 17)"]],"c":[],"svg":1},{"t":"circle","a":[["cx","29"],["cy","11"],["r","2"],["fill","#F6B94C"]],"c":[],"svg":1}],"svg":1},"\n",{"t":"span","a":[["style","font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: 0.2em;"]],"c":["ONIRIS"]},"\n"]},"\n",{"t":"nav","a":[["aria-label","Principale"],["style","display: flex; gap: 20px; font-size: 14px; flex: 1 1 auto; flex-wrap: wrap;"]],"c":[{"t":"a","a":[["href","index.html"],["style","color: #C9D4E5;"]],"c":["Atlante"]},{"t":"a","a":[["href","archivio.html"],["style","color: #C9D4E5;"]],"c":["Archivio"]},{"t":"a","a":[["href","documenti.html"],["style","color: #C9D4E5;"]],"c":["Documenti"]},{"t":"a","a":[["href","fascicolo.html"],["style","color: #C9D4E5;"]],"c":["Fascicolo"]},{"t":"a","a":[["href","notizie.html"],["style","color: #C9D4E5;"]],"c":["Notizie"]},{"t":"a","a":[["href","cielo.html"],["style","color: #E6EDF7; font-weight: 600;"]],"c":["Cielo"]},{"t":"a","a":[["href","metodo.html"],["style","color: #C9D4E5;"]],"c":["Il metodo"]}]},"\n",{"t":"div","a":[["style","display: flex; align-items: center; gap: 8px;"]],"c":["\n",{"t":"div","a":[["role","group"],["aria-label","Lingua"],["style","display: flex; border: 1px solid #22314A; border-radius: 10px; overflow: hidden; height: 40px;"]],"c":[{"t":"button","a":[["style","width: 44px; border: none; background: #16243A; color: #E6EDF7; font-size: 12px; font-weight: 600; cursor: pointer;"]],"c":["IT"]},{"t":"button","a":[["disabled",""],["title","English version coming soon"],["style","width: 44px; border: none; background: transparent; color: #93A3BC; font-size: 12px; cursor: default; opacity: 0.45;"]],"c":["EN"]}]},"\n",{"t":"a","a":[["href","https://t.me/onirisuap"],["target","_blank"],["rel","noopener"],["style","height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid #22314A; display: flex; align-items: center; color: #C9D4E5; font-size: 13px;"]],"c":["Telegram"]},"\n",{"t":"a","a":[["href","metodo.html#sostieni"],["style","height: 40px; padding: 0 16px; border-radius: 10px; background: #F6B94C; color: #1B1204; font-weight: 600; font-size: 13px; display: flex; align-items: center;"]],"c":["Sostieni ONIRIS"]},"\n"]},"\n"]},"\n"]},"\n\n"]},"\n\n",{"t":"aside","a":[["class","side"],["aria-label","Posizione e ora"],["style","position: absolute; top: 84px; left: 20px; width: 290px; background: #08111CD9; backdrop-filter: blur(8px); border: 1px solid #1A2840; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 16px; z-index: 2; box-sizing: border-box;"]],"c":["\n",{"t":"div","a":[["style","display: flex; flex-direction: column; gap: 6px;"]],"c":["\n",{"t":"span","a":[["style","font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.14em; color: #7FE3D6;"]],"c":["IL CIELO SOPRA DI TE"]},"\n",{"t":"span","a":[["style","font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 600; line-height: 1.15;"]],"c":["Prima di gridare all'UFO, guarda cosa c'è lassù"]},"\n"]},"\n",{"t":"label","a":[["style","display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #C9D4E5; font-weight: 600;"]],"c":["Posizione\n",{"t":"select","a":[["onChange","{{onCity}}"],["style","height: 42px; background: #0D1522; color: #E6EDF7; border: 1px solid #22314A; border-radius: 8px; padding: 0 10px; font-size: 14px;"]],"c":["\n",{"t":"sc-for","a":[["list","{{cities}}"],["as","c"],["hint-placeholder-count","10"]],"c":[{"t":"option","a":[["value","{{c.i}}"],["selected","{{c.on}}"]],"c":["{{c.n}}"]}]},"\n"]},"\n"]},"\n",{"t":"button","a":[["onClick","{{geo}}"],["style","height: 42px; border-radius: 10px; border: 1px solid #2B3D57; background: transparent; color: #E6EDF7; font-size: 14px; cursor: pointer;"]],"c":["Usa la mia posizione"]},"\n",{"t":"span","a":[["style","font-size: 12px; line-height: 1.5; color: #93A3BC; margin-top: -8px;"]],"c":["{{geoNote}}"]},"\n",{"t":"label","a":[["style","display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #C9D4E5; font-weight: 600;"]],"c":["Ora: {{timeLabel}}\n",{"t":"input","a":[["type","range"],["min","0"],["max","12"],["step","0.25"],["value","{{off}}"],["onInput","{{onOff}}"],["style","width: 100%; accent-color: #7FE3D6;"]],"c":[]},"\n"]},"\n",{"t":"div","a":[["style","display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #93A3BC; margin-top: -10px;"]],"c":[{"t":"span","a":[],"c":["ADESSO"]},{"t":"span","a":[],"c":["+6 ORE"]},{"t":"span","a":[],"c":["+12 ORE"]}]},"\n"]},"\n\n",{"t":"aside","a":[["class","side"],["aria-label","Cosa è visibile"],["style","position: absolute; top: 84px; right: 20px; bottom: 20px; width: 320px; overflow-y: auto; background: #08111CD9; backdrop-filter: blur(8px); border: 1px solid #1A2840; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 16px; z-index: 2; box-sizing: border-box;"]],"c":["\n",{"t":"div","a":[["style","display: flex; flex-direction: column; gap: 8px;"]],"c":["\n",{"t":"span","a":[["style","font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.14em; color: #93A3BC;"]],"c":["VISIBILI ORA SOPRA L'ORIZZONTE"]},"\n",{"t":"sc-for","a":[["list","{{vis}}"],["as","v"],["hint-placeholder-count","6"]],"c":[{"t":"div","a":[["style","display: flex; justify-content: space-between; gap: 8px; font-size: 14px; border-top: 1px solid #172233; padding-top: 8px;"]],"c":[{"t":"span","a":[["style","display: flex; align-items: center; gap: 8px;"]],"c":[{"t":"span","a":[["style","{{v.dot}}"]],"c":[]},"{{v.n}}"]},{"t":"span","a":[["style","font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B6CA;"]],"c":["{{v.where}}"]}]}]},"\n",{"t":"sc-if","a":[["value","{{none}}"],["hint-placeholder-val","{{false}}"]],"c":[{"t":"span","a":[["style","font-size: 13px; color: #93A3BC;"]],"c":["Nessun pianeta sopra l'orizzonte in questo momento."]}]},"\n"]},"\n",{"t":"div","a":[["style","display: flex; flex-direction: column; gap: 6px; border-top: 1px solid #1A2840; padding-top: 14px;"]],"c":["\n",{"t":"span","a":[["style","font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.14em; color: #93A3BC;"]],"c":["LUNA"]},"\n",{"t":"span","a":[["style","font-size: 14px; color: #C9D4E5;"]],"c":["{{moon}}"]},"\n"]},"\n",{"t":"div","a":[["style","display: flex; flex-direction: column; gap: 6px; border-top: 1px solid #1A2840; padding-top: 14px;"]],"c":["\n",{"t":"span","a":[["style","font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.14em; color: #93A3BC;"]],"c":["SATELLITI, STAZIONE SPAZIALE, STARLINK"]},"\n",{"t":"span","a":[["style","font-size: 13px; line-height: 1.5; color: #A9B6CA;"]],"c":["I passaggi visibili saranno calcolati dai dati orbitali pubblici aggiornati ogni giorno. In arrivo con il sito."]},"\n"]},"\n",{"t":"div","a":[["style","display: flex; flex-direction: column; gap: 6px; border-top: 1px solid #1A2840; padding-top: 14px;"]],"c":["\n",{"t":"span","a":[["style","font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.14em; color: #F6B94C;"]],"c":["PROSSIMO SCIAME DI METEORE"]},"\n",{"t":"span","a":[["style","font-size: 14px; color: #C9D4E5;"]],"c":["Geminidi · picco nelle notti del 13 e 14 dicembre"]},"\n"]},"\n",{"t":"div","a":[["style","display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #1A2840; padding-top: 14px;"]],"c":["\n",{"t":"span","a":[["style","font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.14em; color: #93A3BC;"]],"c":["PRIMA DI SEGNALARE, ESCLUDI"]},"\n",{"t":"span","a":[["style","font-size: 13px; line-height: 1.6; color: #C9D4E5;"]],"c":["Venere e Giove molto luminosi vicino all'orizzonte · treni di satelliti in fila · aerei con luci di posizione · lanterne cinesi · palloni sonda · droni"]},"\n"]},"\n"]},"\n\n",{"t":"div","a":[["style","position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #93A3BC; text-align: center; z-index: 2; white-space: nowrap;"]],"c":["POSIZIONI CALCOLATE NEL TUO BROWSER · LA POSIZIONE NON VIENE INVIATA A NESSUNO · PRECISIONE CIRCA 1°"]},"\n"]},"\n"], document.getElementById('app'));
+</script>
+</body>
+</html>

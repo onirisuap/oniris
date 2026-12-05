@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ONIRIS — Home</title>
+<meta name="description" content="Atlante mondiale dei fenomeni aerei non identificati: casi storici sul globo, documenti ufficiali declassificati e notizie verificate. Solo fonti ufficiali e riconosciute.">
+<meta name="theme-color" content="#04080E">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://onirisuap.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ONIRIS">
+<meta property="og:title" content="ONIRIS — Home">
+<meta property="og:description" content="Atlante mondiale dei fenomeni aerei non identificati: casi storici sul globo, documenti ufficiali declassificati e notizie verificate. Solo fonti ufficiali e riconosciute.">
+<meta property="og:url" content="https://onirisuap.pages.dev/">
+<meta property="og:image" content="https://onirisuap.pages.dev/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link href="https://fonts.bunny.net/css?family=space-grotesk:400,500,600,700|inter:400,500,600|jetbrains-mono:400,500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#04080E}
+a{color:#7FE3D6;text-decoration:none}a:hover{color:#B5F2EA}
+button{font-family:Inter,system-ui,sans-serif}
+@keyframes tick{to{transform:translateX(-50%)}}
+.ticker{animation:tick 50s linear infinite}
+@media (max-width: 900px){.side{display:none !important}}
+</style>
+<style>
+@media (max-width: 1100px){
+ header nav{flex-wrap:nowrap !important;overflow-x:auto;min-width:0;gap:16px !important;scrollbar-width:none;white-space:nowrap}
+ header nav::-webkit-scrollbar{display:none}
+ header [role=group]{display:none !important}
+ div[style*="minmax(min(240px"]{grid-auto-flow:column;grid-template-columns:none !important;grid-auto-columns:minmax(230px,1fr);overflow-x:auto;scrollbar-width:none}
+}
+@media (max-width: 900px){article.side{display:flex !important;top:auto !important;left:12px !important;right:12px !important;bottom:12px !important;width:auto !important;max-height:62vh;z-index:6 !important;box-shadow:0 -10px 40px #000A}}
+@media (max-width: 700px){header a[href*="sostieni"]{display:none !important} header{gap:12px !important}}
+</style>
+<noscript><style>#app{display:none}</style></noscript>
+</head>
+<body>
+<noscript><p style="color:#E6EDF7;font-family:system-ui;padding:24px">ONIRIS ha bisogno di JavaScript attivo per mostrare il globo e le schede.</p></noscript>
+<div id="app"></div>
+<script src="d3-array.min.js"></script>
+<script src="d3-geo.min.js"></script>
+<script src="dc.js"></script>
+<script>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { sel: 'rendlesham', era: 'all', st: { irr: true, dib: true, uff: true }, ty: 'all', showF: true, showC: window.innerWidth > 900, lay: { night: true, sat: false }, year: null };
+    this.rot = [10, -36]; this.target = null; this.drag = null; this.idle = 0; this.hits = []; this.py = null;
+    this.COL = { irr: '#F6B94C', dib: '#9BBEFF', uff: '#7FE3D6' };
+    this.setCanvas = (el) => { this.cv = el; if (el && !this.running) this.boot(); };
+    this.pd = (e) => { this.drag = { x: e.clientX, y: e.clientY, r: this.rot.slice(), m: 0 }; this.target = null; if (e.currentTarget.setPointerCapture) e.currentTarget.setPointerCapture(e.pointerId); };
+    this.pm = (e) => {
+      if (!this.cv) return;
+      if (!this.drag) { const b = this.cv.getBoundingClientRect(); const x = e.clientX - b.left, y = e.clientY - b.top; this.cv.style.cursor = this.hits.some(h => Math.hypot(h.x - x, h.y - y) < 12) ? 'pointer' : 'grab'; return; }
+      const dx = e.clientX - this.drag.x, dy = e.clientY - this.drag.y;
+      this.drag.m = Math.max(this.drag.m, Math.abs(dx) + Math.abs(dy));
+      this.rot[0] = this.drag.r[0] + dx * 0.25; this.rot[1] = Math.max(-70, Math.min(70, this.drag.r[1] - dy * 0.25));
+    };
+    this.pu = (e) => {
+      const d = this.drag; this.drag = null; this.idle = performance.now() + 6000;
+      if (d && d.m < 5 && this.cv) {
+        const b = this.cv.getBoundingClientRect(); const x = e.clientX - b.left, y = e.clientY - b.top;
+        let best = null, bd = 16; for (const h of this.hits) { const k = Math.hypot(h.x - x, h.y - y); if (k < bd) { bd = k; best = h; } }
+        if (best) this.pick(best.id);
+      }
+    };
+    this.pl = () => { this.drag = null; };
+    this.toggleF = () => this.setState({ showF: !this.state.showF });
+    this.toggleC = () => this.setState({ showC: !this.state.showC });
+    this.play = () => {
+      if (this.py !== null) { this.py = null; this.setState({ year: null }); return; }
+      this.py = 1938; this.playStart = performance.now(); this.setState({ year: 1938 });
+    };
+  }
+  cases() {
+    if (this._c) return this._c;
+    const R = [
+      ['la42', 1942, '25 febbraio 1942', 'Los Angeles, USA', 34.05, -118.24, 'La «battaglia di Los Angeles»', 'uff', 'mil', 'Poche settimane dopo Pearl Harbor, la contraerea spara oltre 1.400 colpi contro un presunto attacco aereo sopra la città. Nessun aereo viene abbattuto.', 'falso allarme dovuto al nervosismo di guerra, forse innescato da un pallone meteorologico.'],
+      ['arnold', 1947, '24 giugno 1947', 'Monte Rainier, Washington, USA', 46.85, -121.76, 'Kenneth Arnold e i «dischi volanti»', 'dib', 'pil', 'Il pilota civile Kenneth Arnold riferisce nove oggetti luminosi in volo a grande velocità. Dalla sua descrizione nasce l\'espressione «flying saucer».', ''],
+      ['roswell', 1947, 'luglio 1947', 'Roswell, Nuovo Messico, USA', 33.39, -104.52, 'Il caso Roswell', 'uff', 'rec', 'L\'esercito annuncia il recupero di un «disco volante» in un ranch, poi corregge: un pallone meteorologico. Il caso torna alla ribalta negli anni Ottanta.', 'secondo i rapporti dell\'aeronautica USA degli anni Novanta, un pallone del Progetto Mogul.'],
+      ['mantell', 1948, '7 gennaio 1948', 'Kentucky, USA', 37.9, -85.97, 'L\'inseguimento del capitano Mantell', 'uff', 'pil', 'Il capitano Thomas Mantell muore inseguendo con il suo P-51 un oggetto luminoso ad alta quota.', 'probabilmente un pallone Skyhook della Marina.'],
+      ['lubbock', 1951, 'agosto 1951', 'Lubbock, Texas, USA', 33.58, -101.85, 'Le luci di Lubbock', 'dib', 'luci', 'Formazioni di luci a V sorvolano la città per diverse sere e vengono fotografate da uno studente.', ''],
+      ['dc52', 1952, 'luglio 1952', 'Washington, USA', 38.9, -77.04, 'Il carosello sopra Washington', 'uff', 'mil', 'Per due fine settimana i radar civili e militari tracciano oggetti sopra la capitale. Gli intercettori decollano più volte.', 'inversioni termiche secondo l\'aeronautica.'],
+      ['firenze', 1954, '27 ottobre 1954', 'Firenze, Italia', 43.78, 11.28, 'Lo stadio di Firenze', 'dib', 'mas', 'Durante una partita allo stadio migliaia di spettatori vedono oggetti nel cielo. Il gioco si ferma e cade una sostanza filamentosa, poi in parte analizzata.', ''],
+      ['levelland', 1957, '2 novembre 1957', 'Levelland, Texas, USA', 33.59, -102.38, 'I motori spenti di Levelland', 'uff', 'inc', 'Diversi automobilisti riferiscono un oggetto luminoso che spegne motori e fari delle loro auto.', 'fulmine globulare secondo il Project Blue Book.'],
+      ['socorro', 1964, '24 aprile 1964', 'Socorro, Nuovo Messico, USA', 34.06, -106.89, 'L\'atterraggio di Socorro', 'irr', 'inc', 'L\'agente Lonnie Zamora vede un oggetto ovale a terra e due piccole figure. Sul terreno restano tracce.', ''],
+      ['valensole', 1965, '1 luglio 1965', 'Valensole, Francia', 43.84, 5.98, 'Il campo di lavanda di Valensole', 'irr', 'inc', 'L\'agricoltore Maurice Masse racconta di un oggetto atterrato nel suo campo e di due esseri che lo avrebbero immobilizzato.', ''],
+      ['westall', 1966, '6 aprile 1966', 'Melbourne, Australia', -37.94, 145.15, 'La scuola di Westall', 'irr', 'mas', 'Oltre duecento tra studenti e insegnanti vedono un oggetto scendere in un campo vicino e ripartire.', ''],
+      ['shag', 1967, '4 ottobre 1967', 'Shag Harbour, Canada', 43.5, -65.71, 'Le luci cadute in mare a Shag Harbour', 'irr', 'rec', 'Testimoni e agenti della polizia a cavallo vedono luci precipitare in mare. Le ricerche della Marina non trovano nulla.', ''],
+      ['teheran', 1976, '19 settembre 1976', 'Teheran, Iran', 35.69, 51.39, 'I caccia F-4 sopra Teheran', 'irr', 'mil', 'Due caccia inviati verso una luce intensa riferiscono guasti agli strumenti e alle comunicazioni durante l\'avvicinamento.', ''],
+      ['petrozavodsk', 1977, '20 settembre 1977', 'Petrozavodsk, URSS', 61.78, 34.36, 'La «medusa» di Petrozavodsk', 'uff', 'luci', 'All\'alba una gigantesca forma luminosa appare sopra la città, vista da migliaia di persone.', 'il lancio del satellite Kosmos-955 dal cosmodromo di Plesetsk.'],
+      ['prato', 1977, '1977', 'Colares, Brasile', -0.93, -48.28, 'L\'Operazione Prato', 'dib', 'mil', 'L\'aeronautica brasiliana indaga per mesi sulle luci notturne segnalate dagli abitanti. Documenti e foto sono stati poi resi pubblici.', ''],
+      ['kaikoura', 1978, 'dicembre 1978', 'Kaikoura, Nuova Zelanda', -42.4, 173.7, 'Le luci di Kaikoura', 'dib', 'pil', 'Luci riprese da una troupe televisiva a bordo di un aereo cargo, con contatti sui radar a terra.', ''],
+      ['rendlesham', 1980, 'dicembre 1980', 'Foresta di Rendlesham, Regno Unito', 52.09, 1.43, 'L\'incidente della foresta di Rendlesham', 'dib', 'mil', 'Militari americani di stanza in una base britannica riferiscono luci e un oggetto tra gli alberi. Il vicecomandante della base mette tutto per iscritto in un memorandum ufficiale.', ''],
+      ['trans', 1981, '8 gennaio 1981', 'Trans-en-Provence, Francia', 43.5, 6.49, 'Le tracce di Trans-en-Provence', 'irr', 'inc', 'Un oggetto si posa per pochi istanti in un giardino. L\'ente scientifico francese GEPAN analizza le tracce su terreno e vegetazione.', ''],
+      ['hessdalen', 1981, 'dal 1981', 'Hessdalen, Norvegia', 62.8, 11.19, 'Le luci di Hessdalen', 'dib', 'luci', 'Nella valle compaiono luci che fluttuano per minuti. Dal 1998 una stazione automatica le monitora per studiarle.', ''],
+      ['jal', 1986, '17 novembre 1986', 'Alaska, USA', 64.0, -145.0, 'Il volo cargo JAL 1628', 'irr', 'pil', 'Il comandante di un Boeing 747 cargo giapponese riferisce oggetti enormi accanto al suo aereo. La FAA apre un\'indagine.', ''],
+      ['belgio', 1989, '1989–1990', 'Belgio', 50.63, 6.03, 'L\'ondata belga', 'dib', 'mas', 'Migliaia di segnalazioni di triangoli luminosi. Nel marzo 1990 due F-16 decollano dopo contatti radar.', 'la foto più famosa dell\'ondata è stata dichiarata falsa dal suo autore nel 2011.'],
+      ['ariel', 1994, '16 settembre 1994', 'Ruwa, Zimbabwe', -17.89, 31.24, 'La scuola Ariel', 'dib', 'mas', 'Decine di bambini durante l\'intervallo descrivono un oggetto atterrato e alcune figure vicino alla scuola.', ''],
+      ['varginha', 1996, 'gennaio 1996', 'Varginha, Brasile', -21.55, -45.43, 'Il caso Varginha', 'uff', 'inc', 'Tre ragazze riferiscono di aver visto una creatura. Seguono voci di interventi dei militari.', 'secondo l\'indagine militare, un uomo del posto scambiato per una creatura.'],
+      ['phoenix', 1997, '13 marzo 1997', 'Phoenix, Arizona, USA', 33.45, -112.07, 'Le luci di Phoenix', 'dib', 'mas', 'Migliaia di persone vedono una formazione di luci a V attraversare lo stato in serata.', 'le luci della seconda ondata sono state attribuite a razzi illuminanti militari.'],
+      ['nimitz', 2004, 'novembre 2004', 'Pacifico, al largo della California', 31.5, -117.5, 'Il «Tic Tac» della USS Nimitz', 'irr', 'mil', 'Piloti della Marina incrociano un oggetto bianco senza ali. Il video a infrarossi è stato pubblicato ufficialmente dal Pentagono nel 2020.', ''],
+      ['ohare', 2006, '7 novembre 2006', 'Aeroporto O\'Hare, Chicago, USA', 41.98, -87.9, 'Il disco sopra O\'Hare', 'uff', 'pil', 'Dipendenti di una compagnia aerea e piloti vedono un disco fermo sopra un gate, che poi sale attraverso le nuvole.', 'la FAA lo attribuì a un fenomeno meteorologico.'],
+      ['hangzhou', 2010, '7 luglio 2010', 'Hangzhou, Cina', 30.23, 120.43, 'L\'aeroporto chiuso di Hangzhou', 'dib', 'luci', 'L\'aeroporto viene chiuso per circa un\'ora dopo l\'avvistamento di un oggetto luminoso e i voli sono dirottati.', ''],
+      ['gimbal', 2015, '2015', 'Costa atlantica, USA', 30.5, -79.5, 'I video «Gimbal» e «GoFast»', 'irr', 'mil', 'Due video ripresi da caccia della Marina mostrano oggetti difficili da identificare. Il Pentagono ne ha confermato l\'autenticità.', '']
+    ];
+    this._c = R.map(r => ({ id: r[0], y: r[1], date: r[2], place: r[3], lat: r[4], lon: r[5], title: r[6], st: r[7], ty: r[8], sum: r[9], expl: r[10] }));
+    return this._c;
+  }
+  anniv() {
+    const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+    const now = new Date(), t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    let best = null;
+    for (const c of this.cases()) {
+      const m = /^(\d{1,2}) ([a-z]+) (\d{4})$/.exec(c.date); if (!m) continue;
+      const mo = MESI.indexOf(m[2]); if (mo < 0) continue;
+      let d = new Date(now.getFullYear(), mo, +m[1]); if (d < t0) d = new Date(now.getFullYear() + 1, mo, +m[1]);
+      const k = Math.round((d - t0) / 864e5);
+      if (!best || k < best.k) best = { k, c };
+    }
+    const c = best.c, when = best.k === 0 ? 'ACCADDE OGGI' : best.k === 1 ? 'DOMANI L\'ANNIVERSARIO' : 'PROSSIMO ANNIVERSARIO';
+    return { kicker: (when + ' · ' + c.date).toUpperCase(), title: c.title, href: '#' + c.id, go: (e) => { e.preventDefault(); this.pick(c.id); } };
+  }
+  eraOf(y) { return y < 1950 ? '40' : y < 1960 ? '50' : y < 1970 ? '60' : y < 1980 ? '70' : y < 1990 ? '80' : y < 2000 ? '90' : '00'; }
+  filtered() { const s = this.state; return this.cases().filter(c => (s.era === 'all' || this.eraOf(c.y) === s.era) && s.st[c.st] && (s.ty === 'all' || c.ty === s.ty)); }
+  pick(id) { const c = this.cases().find(k => k.id === id); if (!c) return; this.setState({ sel: id, showC: true }); this.target = [-c.lon, -c.lat * 0.85]; this.idle = performance.now() + 9000; }
+  boot() {
+    this.running = true;
+    const go = () => {
+      if (!this.cv) { this.running = false; return; }
+      const d3 = window.d3;
+      if (!d3 || !d3.geoOrthographic) { this.bt = setTimeout(go, 120); return; }
+      this.proj = d3.geoOrthographic().clipAngle(90).precision(0.4);
+      this.grat = d3.geoGraticule().step([15, 15])();
+      fetch('world.json').then(r => r.json()).then(w => {
+        const feats = w.countries.filter(c => c.length).map(polys => {
+          const ps = polys.map(p => p.filter(r => r.length >= 4)).filter(p => p.length);
+          ps.forEach(p => { if (d3.geoArea({ type: 'Polygon', coordinates: p }) > 2 * Math.PI) p.forEach(r => r.reverse()); });
+          return { type: 'Feature', geometry: { type: 'MultiPolygon', coordinates: ps } };
+        });
+        this.land = { type: 'FeatureCollection', features: feats };
+        this.borders = { type: 'MultiLineString', coordinates: w.borders };
+      });
+      this.frame();
+      const h = location.hash.slice(1); if (h && this.cases().some(c => c.id === h)) this.pick(h);
+      window.addEventListener('hashchange', () => { const k = location.hash.slice(1); if (this.cases().some(c => c.id === k)) this.pick(k); });
+    };
+    go();
+  }
+  orbit(inc, node, phase) {
+    const pts = [], i = inc * Math.PI / 180;
+    for (let k = 0; k <= 72; k++) { const t = k / 72 * 2 * Math.PI; pts.push([node + Math.atan2(Math.cos(i) * Math.sin(t), Math.cos(t)) * 180 / Math.PI, Math.asin(Math.sin(i) * Math.sin(t)) * 180 / Math.PI]); }
+    const t = phase; return { line: { type: 'LineString', coordinates: pts }, dot: [node + Math.atan2(Math.cos(i) * Math.sin(t), Math.cos(t)) * 180 / Math.PI, Math.asin(Math.sin(i) * Math.sin(t)) * 180 / Math.PI] };
+  }
+  frame() {
+    const cv = this.cv; if (!cv) { this.running = false; return; }
+    const d3 = window.d3, ctx = cv.getContext('2d'), dpr = window.devicePixelRatio || 1;
+    const W = cv.clientWidth, H = cv.clientHeight;
+    if (W && cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    const now = performance.now(), dt = Math.min(50, now - (this.last || now)); this.last = now;
+    if (this.py !== null) {
+      const y = 1938 + (now - this.playStart) / 180;
+      if (y >= 2027) { this.py = null; this.setState({ year: null }); }
+      else { this.py = y; if (Math.floor(y) !== this.state.year) this.setState({ year: Math.floor(y) }); }
+    }
+    if (this.target) {
+      const dl = ((this.target[0] - this.rot[0] + 540) % 360) - 180, dp = this.target[1] - this.rot[1];
+      this.rot[0] += dl * 0.07; this.rot[1] += dp * 0.07;
+      if (Math.abs(dl) < 0.05 && Math.abs(dp) < 0.05) this.target = null;
+    } else if (!this.drag && now > this.idle) { this.rot[0] += dt * (this.py !== null ? 0.02 : 0.005); }
+    const top = 100, bot = 220, r = Math.max(120, Math.min(W * 0.5 - 40, (H - top - bot) / 2 + 14)), cx = W / 2, cy = top + (H - top - bot) / 2 + 4;
+    const proj = this.proj.scale(r).translate([cx, cy]).rotate(this.rot), path = d3.geoPath(proj, ctx);
+    let g = ctx.createRadialGradient(cx, cy, r * 0.92, cx, cy, r * 1.2);
+    g.addColorStop(0, 'rgba(127,227,214,0.22)'); g.addColorStop(1, 'rgba(127,227,214,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r * 1.2, 0, 7); ctx.fill();
+    g = ctx.createRadialGradient(cx - r * 0.4, cy - r * 0.45, r * 0.05, cx, cy, r);
+    g.addColorStop(0, '#0F2C3D'); g.addColorStop(1, '#040A12');
+    ctx.fillStyle = g; ctx.beginPath(); path({ type: 'Sphere' }); ctx.fill();
+    ctx.beginPath(); path(this.grat); ctx.strokeStyle = 'rgba(127,227,214,0.07)'; ctx.lineWidth = 0.6; ctx.stroke();
+    if (this.land) {
+      ctx.beginPath(); path(this.land); ctx.fillStyle = '#142B3C'; ctx.fill();
+      ctx.beginPath(); path(this.borders); ctx.strokeStyle = 'rgba(127,227,214,0.45)'; ctx.lineWidth = 0.6; ctx.stroke();
+    }
+    const s = this.state;
+    if (s.lay.night) {
+      const d = new Date(), n = (Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - Date.UTC(d.getUTCFullYear(), 0, 0)) / 864e5;
+      const dec = -23.44 * Math.cos(2 * Math.PI / 365 * (n + 10)), h = d.getUTCHours() + d.getUTCMinutes() / 60;
+      const sunLon = -15 * (h - 12);
+      ctx.beginPath(); path(d3.geoCircle().center([sunLon + 180, -dec]).radius(90)()); ctx.fillStyle = 'rgba(1,4,10,0.42)'; ctx.fill();
+    }
+    if (s.lay.sat) {
+      [[51.6, 20, 0.00012], [53, 140, 0.00015], [97.6, -60, 0.0001]].forEach(([inc, node, sp], k) => {
+        const o = this.orbit(inc, node, now * sp + k * 2);
+        ctx.beginPath(); path(o.line); ctx.strokeStyle = 'rgba(155,190,255,0.35)'; ctx.setLineDash([3, 5]); ctx.lineWidth = 1; ctx.stroke(); ctx.setLineDash([]);
+        const p = proj(o.dot); if (p && d3.geoDistance(o.dot, proj.invert([cx, cy])) < 1.55) { ctx.fillStyle = '#9BBEFF'; ctx.beginPath(); ctx.arc(p[0], p[1], 3, 0, 7); ctx.fill(); }
+      });
+    }
+    ctx.beginPath(); path({ type: 'Sphere' }); ctx.strokeStyle = 'rgba(127,227,214,0.35)'; ctx.lineWidth = 1; ctx.stroke();
+    const center = proj.invert([cx, cy]), py = this.py, list = this.filtered().filter(c => py === null || c.y <= py), hits = [];
+    let selPt = null;
+    for (const c of list) {
+      if (d3.geoDistance([c.lon, c.lat], center) > 1.5) continue;
+      const [x, y] = proj([c.lon, c.lat]), col = this.COL[c.st], sel = py === null && c.id === s.sel;
+      hits.push({ id: c.id, x, y });
+      const fresh = py !== null && py - c.y < 2.5, rr = sel || fresh ? 24 : 12;
+      const halo = ctx.createRadialGradient(x, y, 0, x, y, rr);
+      halo.addColorStop(0, col + (fresh ? 'AA' : '66')); halo.addColorStop(1, col + '00');
+      ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(x, y, rr, 0, 7); ctx.fill();
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, sel ? 4.5 : 3, 0, 7); ctx.fill();
+      if (fresh) { const k = (py - c.y) / 2.5; ctx.strokeStyle = col; ctx.globalAlpha = 1 - k; ctx.beginPath(); ctx.arc(x, y, 4 + k * 30, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
+      if (sel) selPt = { x, y, c };
+    }
+    this.hits = hits;
+    if (selPt) {
+      const t = (now % 1800) / 1800, { x, y, c } = selPt;
+      ctx.strokeStyle = 'rgba(246,185,76,' + (1 - t).toFixed(2) + ')'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(x, y, 6 + t * 22, 0, 7); ctx.stroke();
+      const lx = x + (x > cx ? -1 : 1) * 70, ly = y - 44;
+      ctx.strokeStyle = 'rgba(230,237,247,0.6)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(lx, ly); ctx.stroke();
+      ctx.font = '500 12px "JetBrains Mono", monospace'; ctx.fillStyle = '#E6EDF7'; ctx.textAlign = x > cx ? 'right' : 'left';
+      ctx.fillText((c.place.split(',')[0] + ' · ' + c.y).toUpperCase(), lx + (x > cx ? -6 : 6), ly + 4);
+    }
+    if (py !== null) {
+      ctx.textAlign = 'center'; ctx.font = '600 72px "Space Grotesk", sans-serif'; ctx.fillStyle = 'rgba(230,237,247,0.12)';
+      ctx.fillText(String(Math.floor(py)), cx, cy - r - 8 > 120 ? cy - r - 8 : cy + 24);
+    }
+    ctx.font = '11px "JetBrains Mono", monospace'; ctx.fillStyle = 'rgba(169,182,202,0.85)';
+    const la = center[1], lo = center[0];
+    ctx.textAlign = 'center';
+    ctx.fillText('UTC ' + new Date().toISOString().slice(11, 19) + '   ·   CENTRO ' + Math.abs(la).toFixed(1) + '°' + (la >= 0 ? 'N' : 'S') + ' ' + Math.abs(lo).toFixed(1) + '°' + (lo >= 0 ? 'E' : 'O') + '   ·   ' + hits.length + ' CASI IN VISTA   ·   TRASCINA PER RUOTARE, TOCCA UN PUNTO', cx, H - 228);
+    this.raf = requestAnimationFrame(() => this.frame());
+  }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); clearTimeout(this.bt); this.cv = null; this.running = false; }
+  renderVals() {
+    const s = this.state, COL = this.COL, all = this.cases(), list = this.filtered();
+    const chip = (on) => 'height: 32px; padding: 0 10px; border-radius: 8px; font-size: 12px; cursor: pointer; border: 1px solid ' + (on ? '#7FE3D6' : '#22314A') + '; background: ' + (on ? '#7FE3D622' : 'transparent') + '; color: ' + (on ? '#E6EDF7' : '#A9B6CA') + ';';
+    const ST = { irr: 'Irrisolto', dib: 'Dibattuto', uff: 'Spiegazione ufficiale' };
+    const TY = [['all', 'Tutti'], ['luci', 'Luci nel cielo'], ['mil', 'Militari e radar'], ['pil', 'Piloti'], ['inc', 'Incontri ravvicinati'], ['mas', 'Di massa'], ['rec', 'Cadute e recuperi']];
+    const tyl = Object.fromEntries(TY);
+    const ER = [['all', 'Tutte'], ['40', 'Anni 40'], ['50', 'Anni 50'], ['60', 'Anni 60'], ['70', 'Anni 70'], ['80', 'Anni 80'], ['90', 'Anni 90'], ['00', 'Dal 2000']];
+    const LY = [['cases', 'Casi storici', 'SEMPRE', true, true], ['night', 'Giorno e notte, ora', 'REALE', s.lay.night, false], ['sat', 'Orbite tipiche dei satelliti', 'ILLUSTRATIVO', s.lay.sat, false], ['fire', 'Bolidi ultime 24 ore', 'IN ARRIVO', false, true]];
+    const sc = all.find(c => c.id === s.sel) || all[0];
+    const shown = new Set(list.map(c => c.id)), playing = s.year !== null;
+    return {
+      setCanvas: this.setCanvas, pd: this.pd, pm: this.pm, pu: this.pu, pl: this.pl, toggleF: this.toggleF, toggleC: this.toggleC, play: this.play,
+      showF: s.showF, hideF: !s.showF, showC: s.showC, count: list.length,
+      playing, paused: !playing, playLabel: playing ? 'Ferma la cronologia' : 'Avvia la cronologia', playBg: playing ? '#7FE3D6' : 'transparent', playFg: playing ? '#04201C' : '#7FE3D6',
+      yearLabel: playing ? String(s.year) : '1940 — oggi',
+      headStyle: 'position: absolute; top: -4px; bottom: -4px; width: 2px; background: #F6B94C; box-shadow: 0 0 10px #F6B94C; left: ' + Math.max(0, Math.min(100, ((s.year || 1940) - 1940) / 87 * 100)).toFixed(2) + '%;',
+      eras: ER.map(([id, label]) => ({ label, on: s.era === id, pick: () => this.setState({ era: id }), style: chip(s.era === id) })),
+      stats: Object.keys(ST).map(k => ({ label: ST[k], on: s.st[k], pick: () => this.setState({ st: Object.assign({}, s.st, { [k]: !s.st[k] }) }), style: 'height: 36px; padding: 0 12px; border-radius: 8px; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 10px; text-align: left; border: 1px solid ' + (s.st[k] ? COL[k] + '88' : '#22314A') + '; background: ' + (s.st[k] ? COL[k] + '14' : 'transparent') + '; color: ' + (s.st[k] ? '#E6EDF7' : '#7D8BA1') + ';', dot: 'width: 10px; height: 10px; border-radius: 50%; flex: none; background: ' + (s.st[k] ? COL[k] : 'transparent') + '; border: 1.5px solid ' + COL[k] + ';' })),
+      types: TY.map(([id, label]) => ({ label, on: s.ty === id, pick: () => this.setState({ ty: id }), style: chip(s.ty === id) })),
+      layers: LY.map(([id, label, note, on, off]) => ({ label, note, on, off, pick: () => { if (id === 'night' || id === 'sat') this.setState({ lay: Object.assign({}, s.lay, { [id]: !s.lay[id] }) }); }, style: 'height: 36px; padding: 0 12px; border-radius: 8px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; cursor: ' + (off ? 'default' : 'pointer') + '; border: 1px solid ' + (on ? '#7FE3D688' : '#22314A') + '; background: ' + (on ? '#7FE3D614' : 'transparent') + '; color: ' + (on ? '#E6EDF7' : '#93A3BC') + ';' })),
+      marks: all.map(c => {
+        const on = shown.has(c.id) && (!playing || c.y <= s.year), sel = !playing && c.id === s.sel, left = Math.min(100, Math.max(0, (c.y - 1940) / 87 * 100)), col = on ? COL[c.st] : '#2A3850';
+        return { label: c.title + ' · ' + c.y, pick: () => this.pick(c.id), style: 'position: absolute; bottom: 0; left: calc(' + left.toFixed(2) + '% - 7px); width: 14px; height: ' + (sel ? 28 : 16) + 'px; padding: 0; border: none; cursor: pointer; background: linear-gradient(' + col + ', ' + col + ') center / 2px 100% no-repeat; opacity: ' + (on ? 1 : 0.5) + ';' };
+      }),
+      sel: { links: sc.id === 'rendlesham' ? [{ label: 'La notte del caso: il cielo ricostruito', href: 'caso-rendlesham.html#notte' }, { label: 'Casi gemelli nel mondo', href: 'caso-rendlesham.html#gemelli' }] : [{ label: 'Fonti ufficiali nell\'archivio', href: 'archivio.html?q=' + encodeURIComponent(sc.place.split(',')[0]) }], href: sc.id === 'rendlesham' ? 'caso-rendlesham.html' : 'archivio.html?q=' + encodeURIComponent(sc.place.split(',')[0]), btn: sc.id === 'rendlesham' ? 'Apri il fascicolo completo' : 'Vedi il caso nell\'archivio', y: sc.y, title: sc.title, date: sc.date, place: sc.place, coords: Math.abs(sc.lat).toFixed(2) + '° ' + (sc.lat >= 0 ? 'N' : 'S') + ' · ' + Math.abs(sc.lon).toFixed(2) + '° ' + (sc.lon >= 0 ? 'E' : 'O'), sum: sc.sum, hasExpl: !!sc.expl, expl: sc.expl, tyLabel: tyl[sc.ty], stLabel: ST[sc.st], chip: 'font-family: JetBrains Mono, monospace; font-size: 11px; letter-spacing: 0.06em; padding: 4px 10px; border-radius: 6px; color: ' + COL[sc.st] + '; background: ' + COL[sc.st] + '1F; border: 1px solid ' + COL[sc.st] + '55;' },
+      fasc: (() => { const wd = (new Date().getDay() + 6) % 7; return { n: wd + 1, note: wd < 6 ? 'Oggi il documento ' + (wd + 1) + ' · domani il ' + (wd + 2) : 'Oggi il verdetto di ONIRIS' }; })(),
+      ann: this.anniv(),
+      tick: ['USA · 20 nov 2026 · Ottava tranche di file declassificati PURSUE su war.gov/UFO', 'Canada · nov 2026 · La commissione Scienza della Camera dei Comuni avvia uno studio sul rapporto Sky Canada', 'USA · 23 ott 2026 · Settima tranche PURSUE: 28 documenti', 'UE · 17 ago 2026 · Euronews: la Commissione europea segue i fenomeni aerei non identificati', 'Francia · 29 giu 2026 · Colloquio sugli UAP all\'Assemblea nazionale con GEIPAN e Aeronautica'].concat(['USA · 20 nov 2026 · Ottava tranche di file declassificati PURSUE su war.gov/UFO', 'Canada · nov 2026 · La commissione Scienza della Camera dei Comuni avvia uno studio sul rapporto Sky Canada', 'USA · 23 ott 2026 · Settima tranche PURSUE: 28 documenti', 'UE · 17 ago 2026 · Euronews: la Commissione europea segue i fenomeni aerei non identificati', 'Francia · 29 giu 2026 · Colloquio sugli UAP all\'Assemblea nazionale con GEIPAN e Aeronautica'])
+    };
+  }
+}
+DC.mount(Component, ["\n",{"t":"div","a":[["style","position: relative; height: 100vh; min-height: 760px; overflow: hidden; font-family: Inter, system-ui, sans-serif; color: #E6EDF7; background: radial-gradient(1px 1px at 8% 12%, #ffffff40 50%, transparent 51%), radial-gradient(1px 1px at 88% 18%, #ffffff40 50%, transparent 51%), radial-gradient(1.5px 1.5px at 72% 6%, #ffffff55 50%, transparent 51%), radial-gradient(1px 1px at 22% 70%, #ffffff30 50%, transparent 51%), radial-gradient(1px 1px at 94% 62%, #ffffff35 50%, transparent 51%), radial-gradient(1px 1px at 40% 88%, #ffffff30 50%, transparent 51%), radial-gradient(1100px 800px at 50% 45%, #0A1D2B 0%, transparent 70%), #04080E;"]],"c":["\n\n",{"t":"canvas","a":[["ref","{{setCanvas}}"],["onPointerDown","{{pd}}"],["onPointerMove","{{pm}}"],["onPointerUp","{{pu}}"],["onPointerLeave","{{pl}}"],["role","img"],["aria-label","Globo terrestre interattivo con i casi nel mondo"],["style","position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; display: block;"]],"c":[]},"\n\n",{"t":"header","a":[["style","position: absolute; top: 0; left: 0; right: 0; height: 64px; padding: 0 20px; display: flex; align-items: center; gap: 24px; background: linear-gradient(#04080EF2, #04080E00); z-index: 3;"]],"c":["\n",{"t":"a","a":[["href","index.html"],["aria-label","ONIRIS, pagina iniziale"],["style","display: flex; align-items: center; gap: 10px; color: #E6EDF7;"]],"c":["\n",{"t":"svg","a":[["width","30"],["height","30"],["viewBox","0 0 34 34"],["aria-hidden","true"]],"c":[{"t":"circle","a":[["cx","17"],["cy","17"],["r","6"],["fill","none"],["stroke","#7FE3D6"],["stroke-width","2"]],"c":[],"svg":1},{"t":"ellipse","a":[["cx","17"],["cy","17"],["rx","15"],["ry","6"],["fill","none"],["stroke","#7FE3D6"],["stroke-width","1.2"],["transform","rotate(-24 17 17)"]],"c":[],"svg":1},{"t":"circle","a":[["cx","29"],["cy","11"],["r","2"],["fill","#F6B94C"]],"c":[],"svg":1}],"svg":1},"\n",{"t":"span","a":[["style","font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: 0.2em;"]],"c":["ONIRIS"]},"\n"]},"\n",{"t":"nav","a":[["aria-label","Principale"],["style","display: flex; gap: 20px; font-size: 14px; flex: 1 1 auto; flex-wrap: wrap;"]],"c":[{"t":"a","a":[["href","index.html"],["style","color: #E6EDF7; font-weight: 600;"]],"c":["Atlante"]},{"t":"a","a":[["href","archivio.html"],["style","color: #C9D4E5;"]],"c":["Archivio"]},{"t":"a","a":[["href","documenti.html"],["style","color: #C9D4E5;"]],"c":["Documenti"]},{"t":"a","a":[["href","fascicolo.html"],["style","color: #C9D4E5;"]],"c":["Fascicolo"]},{"t":"a","a":[["href","notizie.html"],["style","color: #C9D4E5;"]],"c":["Notizie"]},{"t":"a","a":[["href","cielo.html"],["style","color: #C9D4E5;"]],"c":["Cielo"]},{"t":"a","a":[["href","metodo.html"],["style","color: #C9D4E5;"]],"c":["Il metodo"]}]},"\n",{"t":"div","a":[["style","display: flex; align-items: center; gap: 8px;"]],"c":["\n",{"t":"div","a":[["role","group"],["aria-label","Lingua"],["style","display: flex; border: 1px solid #22314A; border-radius: 10px; overflow: hidden; height: 40px;"]],"c":["\n",{"t":"button","a":[["style","width: 44px; border: none; background: #16243A; color: #E6EDF7; font-size: 12px; font-weight: 600; cursor: pointer;"]],"c":["IT"]},"\n",{"t":"button","a":[["disabled",""],["title","English version coming soon"],["style","width: 44px; border: none; background: transparent; color: #93A3BC; font-size: 12px; cursor: default; opacity: 0.45;"]],"c":["EN"]},"\n"]},"\n",{"t":"a","a":[["href","archivio.html"],["aria-label","Cerca nell'archivio"],["style","width: 44px; height: 40px; border-radius: 10px; border: 1px solid #22314A; background: #04080EAA; color: #C9D4E5; cursor: pointer; display: grid; place-items: center;"]],"c":[{"t":"svg","a":[["width","17"],["height","17"],["viewBox","0 0 24 24"],["fill","none"],["stroke","currentColor"],["stroke-width","2"],["aria-hidden","true"]],"c":[{"t":"circle","a":[["cx","11"],["cy","11"],["r","7"]],"c":[],"svg":1},{"t":"path","a":[["d","m20 20-3.5-3.5"]],"c":[],"svg":1}],"svg":1}]},"\n",{"t":"a","a":[["href","https://t.me/onirisuap"],["target","_blank"],["rel","noopener"],["style","height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid #22314A; background: #04080EAA; display: flex; align-items: center; gap: 8px; color: #C9D4E5; font-size: 13px;"]],"c":[{"t":"svg","a":[["width","15"],["height","15"],["viewBox","0 0 24 24"],["fill","none"],["stroke","currentColor"],["stroke-width","2"],["aria-hidden","true"]],"c":[{"t":"path","a":[["d","M21 4 3 11l6 2 2 6 3-4 5 4z"]],"c":[],"svg":1}],"svg":1},"Telegram"]},"\n",{"t":"a","a":[["href","metodo.html#sostieni"],["style","height: 40px; padding: 0 16px; border-radius: 10px; background: #F6B94C; color: #1B1204; font-weight: 600; font-size: 13px; display: flex; align-items: center;"]],"c":["Sostieni ONIRIS"]},"\n"]},"\n"]},"\n\n",{"t":"div","a":[["style","position: absolute; top: 76px; left: 50%; transform: translateX(-50%); text-align: center; z-index: 2; pointer-events: none;"]],"c":["\n",{"t":"div","a":[["style","font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.22em; color: #7FE3D6;"]],"c":["ATLANTE MONDIALE DEI FENOMENI AEREI NON IDENTIFICATI"]},"\n"]},"\n\n",{"t":"sc-if","a":[["value","{{showF}}"],["hint-placeholder-val","{{true}}"]],"c":["\n",{"t":"aside","a":[["class","side"],["aria-label","Filtri e livelli"],["style","position: absolute; top: 76px; left: 20px; bottom: 214px; width: 280px; overflow-y: auto; background: #08111CD9; backdrop-filter: blur(8px); border: 1px solid #1A2840; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 18px; z-index: 2; box-sizing: border-box;"]],"c":["\n",{"t":"div","a":[["style","display: flex; justify-content: space-between; align-items: center;"]],"c":["\n",{"t":"span","a":[["style","font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.14em; color: #93A3BC;"]],"c":["FILTRI · ",{"t":"span","a":[["style","color: #7FE3D6;"]],"c":["{{count}} CASI"]}]},"\n",{"t":"button","a":[["onClick","{{toggleF}}"],["aria-label","Chiudi i filtri"],["style","width: 32px; height: 32px; border-radius: 8px; border: 1px solid #22314A; background: transparent; color: #93A3BC; cursor: pointer;"]],"c":["×"]},"\n"]},"\n",{"t":"div","a":[["style","display: flex; flex-direction: column; gap: 8px;"]],"c":["\n",{"t":"span","a":[["style","font-size: 13px; color: #C9D4E5; font-weight: 600;"]],"c":["Epoca"]},"\n",{"t":"div","a":[["style","display: flex; flex-wrap: wrap; gap: 6px;"]],"c":[{"t":"sc-for","a":[["list","{{eras}}"],["as","e"],["hint-placeholder-count","8"]],"c":[{"t":"button","a":[["onClick","{{e.pick}}"],["aria-pressed","{{e.on}}"],["style","{{e.style}}"]],"c":["{{e.label}}"]}]}]},"\n"]},"\n",{"t":"div","a":[["style","display: flex; flex-direction: column; gap: 8px;"]],"c":["\n",{"t":"span","a":[["style","font-size: 13px; color: #C9D4E5; font-weight: 600;"]],"c":["Stato del caso"]},"\n",{"t":"div","a":[["style","display: flex; flex-direction: column; gap: 6px;"]],"c":[{"t":"sc-for","a":[["list","{{stats}}"],["as","s"],["hint-placeholder-count","3"]],"c":[{"t":"button","a":[["onClick","{{s.pick}}"],["aria-pressed","{{s.on}}"],["style","{{s.style}}"]],"c":[{"t":"span","a":[["style","{{s.dot}}"]],"c":[]},"{{s.label}}"]}]}]},"\n"]},"\n",{"t":"div","a":[["style","display: flex; flex-direction: column; gap: 8px;"]],"c":["\n",{"t":"span","a":[["style","font-size: 13px; color: #C9D4E5; font-weight: 600;"]],"c":["Tipo di evento"]},"\n",{"t":"div","a":[["style","display: flex; flex-wrap: wrap; gap: 6px;"]],"c":[{"t":"sc-for","a":[["list","{{types}}"],["as","t"],["hint-placeholder-count","7"]],"c":[{"t":"button","a":[["onClick","{{t.pick}}"],["aria-pressed","{{t.on}}"],["style","{{t.style}}"]],"c":["{{t.label}}"]}]}]},"\n"]},"\n",{"t":"div","a":[["style","display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #1A2840; padding-top: 16px;"]],"c":["\n",{"t":"span","a":[["style","font-size: 13px; color: #C9D4E5; font-weight: 600;"]],"c":["Livelli sul globo"]},"\n",{"t":"sc-for","a":[["list","{{layers}}"],["as","l"],["hint-placeholder-count","4"]],"c":[{"t":"button","a":[["onClick","{{l.pick}}"],["aria-pressed","{{l.on}}"],["disabled","{{l.off}}"],["style","{{l.style}}"]],"c":[{"t":"span","a":[],"c":["{{l.label}}"]},{"t":"span","a":[["style","font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.08em; color: #93A3BC;"]],"c":["{{l.note}}"]}]}]},"\n"]},"\n"]},"\n"]},"\n",{"t":"sc-if","a":[["value","{{hideF}}"],["hint-placeholder-val","{{false}}"]],"c":["\n",{"t":"button","a":[["class","side"],["onClick","{{toggleF}}"],["style","position: absolute; top: 76px; left: 20px; height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid #22314A; background: #08111CD9; color: #C9D4E5; font-size: 13px; cursor: pointer; z-index: 2;"]],"c":["Filtri e livelli · {{count}} casi"]},"\n"]},"\n\n",{"t":"sc-if","a":[["value","{{showC}}"],["hint-placeholder-val","{{true}}"]],"c":["\n",{"t":"article","a":[["class","side"],["aria-live","polite"],["style","position: absolute; top: 76px; right: 20px; bottom: 214px; width: 350px; overflow-y: auto; background: #08111CD9; backdrop-filter: blur(8px); border: 1px solid #1A2840; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px; z-index: 2; box-sizing: border-box;"]],"c":["\n",{"t":"div","a":[["style","display: flex; justify-content: space-between; align-items: center; gap: 8px;"]],"c":["\n",{"t":"span","a":[["style","font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.14em; color: #93A3BC;"]],"c":["SCHEDA DEL CASO"]},"\n",{"t":"div","a":[["style","display: flex; gap: 8px; align-items: center;"]],"c":[{"t":"span","a":[["style","{{sel.chip}}"]],"c":["{{sel.stLabel}}"]},{"t":"button","a":[["onClick","{{toggleC}}"],["aria-label","Chiudi la scheda"],["style","width: 32px; height: 32px; border-radius: 8px; border: 1px solid #22314A; background: transparent; color: #93A3BC; cursor: pointer;"]],"c":["×"]}]},"\n"]},"\n",{"t":"div","a":[["style","font-family: 'Space Grotesk', sans-serif; font-size: 56px; line-height: 1; font-weight: 600; color: #7FE3D6;"]],"c":["{{sel.y}}"]},"\n",{"t":"h1","a":[["style","margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px; line-height: 1.15; font-weight: 600;"]],"c":["{{sel.title}}"]},"\n",{"t":"div","a":[["style","font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A9B6CA; line-height: 1.6;"]],"c":["{{sel.date}} · {{sel.place}}",{"t":"br","a":[],"c":[]},"{{sel.coords}}"]},"\n",{"t":"p","a":[["style","margin: 0; font-size: 14px; line-height: 1.6; color: #C9D4E5;"]],"c":["{{sel.sum}}"]},"\n",{"t":"sc-if","a":[["value","{{sel.hasExpl}}"],["hint-placeholder-val","{{false}}"]],"c":[{"t":"div","a":[["style","font-size: 13px; line-height: 1.5; color: #C9D4E5; border-top: 1px solid #1A2840; padding-top: 10px;"]],"c":[{"t":"span","a":[["style","color: #93A3BC;"]],"c":["Posizione ufficiale: "]},"{{sel.expl}}"]}]},"\n",{"t":"div","a":[["style","display: flex; gap: 6px; flex-wrap: wrap;"]],"c":["\n",{"t":"span","a":[["style","padding: 5px 10px; border-radius: 6px; background: #121D2E; font-size: 12px; color: #C9D4E5;"]],"c":["{{sel.tyLabel}}"]},"\n"]},"\n",{"t":"div","a":[["style","display: flex; flex-direction: column; gap: 6px; border-top: 1px solid #1A2840; padding-top: 12px;"]],"c":[{"t":"sc-for","a":[["list","{{sel.links}}"],["as","k"]],"c":[{"t":"a","a":[["href","{{k.href}}"],["style","font-size: 13px; display: flex; justify-content: space-between;"]],"c":[{"t":"span","a":[],"c":["{{k.label}}"]},{"t":"span","a":[],"c":["→"]}]}]}]},"\n",{"t":"a","a":[["href","{{sel.href}}"],["style","margin-top: auto; min-height: 46px; border-radius: 10px; background: #7FE3D6; color: #04201C; font-weight: 600; display: flex; align-items: center; justify-content: center; font-size: 14px;"]],"c":["{{sel.btn}}"]},"\n"]},"\n"]},"\n\n",{"t":"div","a":[["style","position: absolute; left: 20px; right: 20px; bottom: 44px; display: flex; flex-direction: column; gap: 10px; z-index: 2;"]],"c":["\n",{"t":"div","a":[["style","display: flex; align-items: center; gap: 14px; background: #08111CD9; backdrop-filter: blur(8px); border: 1px solid #1A2840; border-radius: 14px; padding: 10px 16px;"]],"c":["\n",{"t":"button","a":[["onClick","{{play}}"],["aria-label","{{playLabel}}"],["style","width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid #7FE3D6; background: {{playBg}}; color: {{playFg}}; cursor: pointer; display: grid; place-items: center;"]],"c":["\n",{"t":"sc-if","a":[["value","{{playing}}"],["hint-placeholder-val","{{false}}"]],"c":[{"t":"svg","a":[["width","14"],["height","14"],["viewBox","0 0 14 14"],["aria-hidden","true"]],"c":[{"t":"rect","a":[["x","2"],["y","1"],["width","3.5"],["height","12"],["fill","currentColor"]],"c":[],"svg":1},{"t":"rect","a":[["x","8.5"],["y","1"],["width","3.5"],["height","12"],["fill","currentColor"]],"c":[],"svg":1}],"svg":1}]},"\n",{"t":"sc-if","a":[["value","{{paused}}"],["hint-placeholder-val","{{true}}"]],"c":[{"t":"svg","a":[["width","14"],["height","14"],["viewBox","0 0 14 14"],["aria-hidden","true"]],"c":[{"t":"path","a":[["d","M3 1 L13 7 L3 13 Z"],["fill","currentColor"]],"c":[],"svg":1}],"svg":1}]},"\n"]},"\n",{"t":"div","a":[["style","flex: none; width: 160px; display: flex; flex-direction: column; gap: 2px;"]],"c":["\n",{"t":"span","a":[["style","font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.12em; color: #93A3BC;"]],"c":["CRONOLOGIA"]},"\n",{"t":"span","a":[["style","font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; color: #E6EDF7;"]],"c":["{{yearLabel}}"]},"\n"]},"\n",{"t":"div","a":[["style","flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px;"]],"c":["\n",{"t":"div","a":[["style","position: relative; height: 30px; border-bottom: 1px solid #22314A;"]],"c":["\n",{"t":"sc-for","a":[["list","{{marks}}"],["as","m"],["hint-placeholder-count","12"]],"c":[{"t":"button","a":[["onClick","{{m.pick}}"],["aria-label","{{m.label}}"],["title","{{m.label}}"],["style","{{m.style}}"]],"c":[]}]},"\n",{"t":"sc-if","a":[["value","{{playing}}"],["hint-placeholder-val","{{false}}"]],"c":[{"t":"div","a":[["style","{{headStyle}}"]],"c":[]}]},"\n"]},"\n",{"t":"div","a":[["style","display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #93A3BC;"]],"c":[{"t":"span","a":[],"c":["1940"]},{"t":"span","a":[],"c":["1950"]},{"t":"span","a":[],"c":["1960"]},{"t":"span","a":[],"c":["1970"]},{"t":"span","a":[],"c":["1980"]},{"t":"span","a":[],"c":["1990"]},{"t":"span","a":[],"c":["2000"]},{"t":"span","a":[],"c":["2010"]},{"t":"span","a":[],"c":["OGGI"]}]},"\n"]},"\n"]},"\n",{"t":"div","a":[["style","display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 10px;"]],"c":["\n",{"t":"a","a":[["href","fascicolo.html"],["style","background: #15110AE6; border: 1px solid #4A3B18; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; color: #E6EDF7;"]],"c":[{"t":"span","a":[["style","font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.12em; color: #F6B94C;"]],"c":["IL FASCICOLO DELLA SETTIMANA · {{fasc.n}} DI 7"]},{"t":"span","a":[["style","font-size: 14px; font-weight: 600;"]],"c":["Teheran, 1976 · I caccia F-4 nella notte"]},{"t":"span","a":[["style","font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #CFC3A3;"]],"c":["{{fasc.note}}"]}]},"\n",{"t":"a","a":[["href","{{ann.href}}"],["onClick","{{ann.go}}"],["style","background: #08111CE6; border: 1px solid #1A2840; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; color: #E6EDF7;"]],"c":[{"t":"span","a":[["style","font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.12em; color: #7FE3D6;"]],"c":["{{ann.kicker}}"]},{"t":"span","a":[["style","font-size: 14px; font-weight: 600;"]],"c":["{{ann.title}}"]},{"t":"span","a":[["style","font-size: 12px; color: #A9B6CA;"]],"c":["Ripercorri il caso sul globo →"]}]},"\n",{"t":"a","a":[["href","cielo.html"],["style","background: #08111CE6; border: 1px solid #1A2840; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; color: #E6EDF7;"]],"c":[{"t":"span","a":[["style","font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.12em; color: #7FE3D6;"]],"c":["IL CIELO STANOTTE"]},{"t":"span","a":[["style","font-size: 14px; font-weight: 600;"]],"c":["Cosa passa sopra di te, prima di gridare all'UFO"]},{"t":"span","a":[["style","font-size: 12px; color: #A9B6CA;"]],"c":["Scegli una posizione →"]}]},"\n",{"t":"a","a":[["href","notizie.html"],["style","background: #08111CE6; border: 1px solid #1A2840; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; color: #E6EDF7;"]],"c":[{"t":"span","a":[["style","font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.12em; color: #7FE3D6;"]],"c":["IL FLUSSO MONDIALE"]},{"t":"span","a":[["style","font-size: 14px; font-weight: 600;"]],"c":["Le notizie di oggi, verificate e con la fonte"]},{"t":"span","a":[["style","font-size: 12px; color: #A9B6CA;"]],"c":["Apri le notizie →"]}]},"\n"]},"\n"]},"\n\n",{"t":"div","a":[["style","position: absolute; left: 0; right: 0; bottom: 0; height: 32px; border-top: 1px solid #172233; background: #04080EF2; display: flex; align-items: center; gap: 18px; padding: 0 20px; overflow: hidden; z-index: 2;"]],"c":["\n",{"t":"span","a":[["style","font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #F6B94C; letter-spacing: 0.12em; white-space: nowrap; display: flex; align-items: center; gap: 8px;"]],"c":[{"t":"span","a":[["style","width: 7px; height: 7px; border-radius: 50%; background: #F6B94C;"]],"c":[]},"IN DIRETTA"]},"\n",{"t":"div","a":[["style","overflow: hidden; flex: 1;"]],"c":[{"t":"div","a":[["class","ticker"],["style","display: flex; gap: 48px; white-space: nowrap; width: max-content; font-size: 13px; color: #A9B6CA;"]],"c":[{"t":"sc-for","a":[["list","{{tick}}"],["as","t"],["hint-placeholder-count","8"]],"c":[{"t":"span","a":[],"c":["{{t}}"]}]}]}]},"\n",{"t":"a","a":[["href","metodo.html"],["style","font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #93A3BC; white-space: nowrap;"]],"c":["SOLO FONTI UFFICIALI E RICONOSCIUTE · IL METODO"]},"\n"]},"\n"]},"\n"], document.getElementById('app'));
+</script>
+</body>
+</html>

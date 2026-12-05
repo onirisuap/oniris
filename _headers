@@ -1,0 +1,11 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), interest-cohort=()
+  X-Frame-Options: SAMEORIGIN
+
+/*.js
+  Cache-Control: public, max-age=86400
+
+/world.json
+  Cache-Control: public, max-age=604800

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://onirisuap.pages.dev/sitemap.xml
