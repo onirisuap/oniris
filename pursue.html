@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ONIRIS — PURSUE: i file UAP declassificati dagli Stati Uniti</title>
+<meta name="description" content="Tutti i rilasci del programma PURSUE in ordine di data, con l'ultimo in evidenza, la mappa dei luoghi e il link diretto a ogni file ufficiale su war.gov.">
+<meta name="theme-color" content="#04080E">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://onirisuap.pages.dev/pursue.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="ONIRIS">
+<meta property="og:title" content="PURSUE: i file UAP declassificati dagli Stati Uniti">
+<meta property="og:image" content="https://onirisuap.pages.dev/og.png">
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link href="https://fonts.bunny.net/css?family=space-grotesk:400,500,600,700|inter:400,500,600|jetbrains-mono:400,500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#04080E;--panel:#08111C;--line:#1A2840;--tx:#E6EDF7;--mut:#93A3BC;--cy:#7FE3D6;--am:#F6B94C;--bl:#9BBEFF}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,system-ui,sans-serif}
+a{color:var(--cy);text-decoration:none}a:hover{color:#B5F2EA}
+.mono{font-family:'JetBrains Mono',monospace}
+header{position:sticky;top:0;z-index:5;height:64px;padding:0 20px;display:flex;align-items:center;gap:24px;background:#04080EF2;border-bottom:1px solid #172233}
+.logo{display:flex;align-items:center;gap:10px;color:var(--tx)}.logo span{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:20px;letter-spacing:.2em}
+nav{display:flex;gap:20px;font-size:14px;flex:1 1 auto;min-width:0;overflow-x:auto;white-space:nowrap;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav a{color:#C9D4E5}nav a.on{color:var(--tx);font-weight:600}
+.cta{display:flex;gap:8px}.cta a{height:40px;padding:0 14px;border-radius:10px;display:flex;align-items:center;font-size:13px;white-space:nowrap}
+.tg{border:1px solid #22314A;color:#C9D4E5}.sup{background:var(--am);color:#1B1204!important;font-weight:600}
+main{max-width:1320px;margin:0 auto;padding:36px 20px 80px}
+.kick{font-size:12px;letter-spacing:.16em;color:var(--cy)}
+h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(32px,4.4vw,54px);line-height:1.03;font-weight:600;margin:12px 0 12px}
+h2{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:600;margin:0}
+.lead{font-size:17px;line-height:1.6;color:#C9D4E5;max-width:820px;margin:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:28px 0}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi b{display:block;font-family:'Space Grotesk',sans-serif;font-size:32px;font-weight:600;margin-top:4px}
+.kpi small{font-size:11px;letter-spacing:.12em;color:var(--mut)}
+.kpi.hot{border-color:#6B5320;background:linear-gradient(160deg,#1A140A,#08111C)}.kpi.hot b{color:var(--am)}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
+.latest{border-color:#6B5320;background:radial-gradient(700px 300px at 0 0,#2A1F0A,transparent 70%),var(--panel);position:relative;overflow:hidden}
+.badge{display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.14em;color:#1B1204;background:var(--am);padding:5px 10px;border-radius:6px;font-weight:600}
+.badge i{width:7px;height:7px;border-radius:50%;background:#1B1204;animation:pulse 1.4s infinite}
+@keyframes pulse{0%{opacity:1}50%{opacity:.25}100%{opacity:1}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.chip{font-size:12px;padding:5px 10px;border-radius:7px;background:#121D2E;color:#C9D4E5}
+.flist{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.frow{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#04080E80}
+.frow .t{font-size:14px;line-height:1.4}.frow .m{font-size:11px;color:var(--mut);margin-top:3px;letter-spacing:.04em}
+.frow a.go{flex:none;font-size:13px;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:10px;font-weight:600;font-size:14px}
+.btn.pri{background:var(--cy);color:#04201C!important}.btn.sec{border:1px solid #22314A;color:#C9D4E5}
+.track{position:relative;height:96px;margin:18px 4px 6px}
+.track .ln{position:absolute;left:0;right:0;top:44px;height:2px;background:linear-gradient(90deg,#1A2840,#7FE3D655)}
+.rel{position:absolute;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;background:none;border:0;color:var(--tx);padding:0;font:inherit}
+.rel .n{font-size:11px;color:var(--mut)}.rel .d{width:14px;height:14px;border-radius:50%;border:2px solid var(--cy);background:var(--bg);margin-top:8px}
+.rel .dt{font-size:10px;color:var(--mut);white-space:nowrap}.rel .c{font-size:11px;color:#C9D4E5}
+.rel.last .d{border-color:var(--am);background:var(--am);box-shadow:0 0 0 6px #F6B94C22}.rel.last .n{color:var(--am)}
+.rel.on .d{transform:scale(1.35)}.rel.on .n{color:var(--tx);font-weight:600}
+canvas#map{width:100%;height:420px;display:block;border-radius:12px;background:radial-gradient(circle at 50% 40%,#0A1D2B,#04080E 75%);cursor:grab}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:10px}.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.tools input,.tools select{height:44px;border-radius:10px;border:1px solid #22314A;background:#0A1422;color:var(--tx);padding:0 12px;font:inherit;font-size:14px}
+.tools input{flex:1 1 260px}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;color:var(--mut);font-weight:500;padding:10px 8px;border-bottom:1px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid #121D2E;vertical-align:top}td.r{white-space:nowrap}
+.rtag{font-family:'JetBrains Mono',monospace;font-size:11px;padding:3px 7px;border-radius:5px;background:#121D2E;color:#C9D4E5}.rtag.new{background:#F6B94C22;color:var(--am)}
+.empty{padding:40px;text-align:center;color:var(--mut)}
+.note{margin-top:28px;border:1px solid var(--line);border-radius:14px;padding:16px 18px;font-size:14px;line-height:1.6;color:#A9B6CA}
+.pop{position:absolute;z-index:4;max-width:320px;background:#0A1422F2;border:1px solid #22314A;border-radius:12px;padding:12px;font-size:13px;display:none;box-shadow:0 10px 40px #000A}
+.pop a{display:block;margin-top:6px}
+footer{border-top:1px solid #172233;padding:24px;text-align:center;font-size:11px;letter-spacing:.08em;color:#7D8BA1}
+@media (max-width:980px){.grid{grid-template-columns:1fr}.hide-s{display:none}}
+@media (max-width:1100px){.sup{display:none}}
+</style>
+</head>
+<body>
+<header>
+<a class="logo" href="index.html" aria-label="ONIRIS, pagina iniziale"><svg width="30" height="30" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="6" fill="none" stroke="#7FE3D6" stroke-width="2"/><ellipse cx="17" cy="17" rx="15" ry="6" fill="none" stroke="#7FE3D6" stroke-width="1.2" transform="rotate(-24 17 17)"/><circle cx="29" cy="11" r="2" fill="#F6B94C"/></svg><span>ONIRIS</span></a>
+<nav aria-label="Principale"><a href="index.html">Atlante</a><a href="archivio.html">Archivio</a><a href="documenti.html">Documenti</a><a class="on" href="pursue.html">PURSUE</a><a href="fascicolo.html">Fascicolo</a><a href="notizie.html">Notizie</a><a href="cielo.html">Cielo</a><a href="metodo.html">Il metodo</a></nav>
+<div class="cta"><a class="tg" href="https://t.me/onirisuap" target="_blank" rel="noopener">Avvisami su Telegram</a><a class="sup" href="metodo.html#sostieni">Sostieni ONIRIS</a></div>
+</header>
+<main>
+<div class="kick mono">STATI UNITI · PROGRAMMA PURSUE · FILE UAP DECLASSIFICATI</div>
+<h1>Ogni rilascio, appena esce.</h1>
+<p class="lead">Il Dipartimento della Guerra degli Stati Uniti pubblica i file sui fenomeni anomali non identificati a ondate, senza calendario fisso. ONIRIS controlla l'archivio ufficiale ogni ora, mette in fila i rilasci per data ed evidenzia l'ultimo. Ogni link porta al documento originale su war.gov: noi non ospitiamo i file.</p>
+<div class="kpis" id="kpis"></div>
+<div class="grid">
+  <section class="card latest" id="latest"><div class="empty">Caricamento dei rilasci…</div></section>
+  <section class="card">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap"><h2>Dove sono avvenuti i fatti</h2><span class="mono" style="font-size:11px;color:var(--mut)" id="mapinfo"></span></div>
+    <div style="position:relative;margin-top:14px"><canvas id="map" aria-label="Mappa dei luoghi citati nei file PURSUE" role="img"></canvas><div class="pop" id="pop"></div></div>
+    <div class="legend"><span><i style="background:#F6B94C"></i>Ultimo rilascio</span><span><i style="background:#9BBEFF"></i>Rilasci precedenti</span><span>Posizione indicativa: Stato, Paese o mare indicato nel file</span></div>
+  </section>
+</div>
+<section class="card" style="margin-top:16px">
+  <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap"><h2>Tutti i rilasci, in ordine di data</h2><a class="mono" style="font-size:12px" href="https://www.war.gov/UFO/" target="_blank" rel="noopener">ARCHIVIO UFFICIALE WAR.GOV/UFO ↗</a></div>
+  <div class="track" id="track"><div class="ln"></div></div>
+</section>
+<section class="card" style="margin-top:16px">
+  <h2 id="listtitle">Tutti i file</h2>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Cerca per titolo, luogo, agenzia…" aria-label="Cerca nei file">
+    <select id="fr" aria-label="Filtra per rilascio"><option value="">Tutti i rilasci</option></select>
+    <select id="fa" aria-label="Filtra per agenzia"><option value="">Tutte le agenzie</option></select>
+    <select id="ft" aria-label="Filtra per tipo"><option value="">Tutti i tipi</option></select>
+  </div>
+  <div style="overflow-x:auto"><table><thead><tr><th>RILASCIO</th><th>DOCUMENTO</th><th class="hide-s">AGENZIA</th><th class="hide-s">DATA DEI FATTI</th><th>LUOGO</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+  <div class="mono" style="font-size:11px;color:var(--mut);margin-top:10px" id="count"></div>
+</section>
+<div class="note">Le informazioni di questa pagina, cioè titoli, date, agenzie e luoghi, provengono dall'elenco ufficiale pubblicato su <a href="https://www.war.gov/UFO/" target="_blank" rel="noopener">war.gov/UFO</a> e vengono aggiornate automaticamente. Come spiega lo stesso Dipartimento, i file del programma riguardano casi irrisolti: il governo non è in grado di stabilire con certezza la natura dei fenomeni osservati. <span class="mono" id="upd"></span></div>
+</main>
+<footer class="mono">ONIRIS · SOLO FONTI UFFICIALI E RICONOSCIUTE · <a href="metodo.html">IL METODO</a></footer>
+<script src="d3-array.min.js"></script><script src="d3-geo.min.js"></script>
+<script>
+(function(){
+'use strict';
+const MESI=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
+const fmt=d=>{const [y,m,g]=d.split('-');return (+g)+' '+MESI[+m-1]+' '+y};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=id=>document.getElementById(id);
+let D=null,sel=null,world=null;
+fetch('pursue.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{D=d;init()}).catch(()=>{
+  $('latest').innerHTML='<div class="empty">L\'elenco dei rilasci è in preparazione: si aggiorna automaticamente dall\'archivio ufficiale. Nel frattempo puoi consultare i file direttamente su <a href="https://www.war.gov/UFO/" target="_blank" rel="noopener">war.gov/UFO ↗</a>.</div>';
+});
+fetch('world.json').then(r=>r.json()).then(w=>{world=w;draw()});
+function init(){
+  const R=D.releases,L=R[0],days=Math.floor((Date.now()-new Date(L.date+'T12:00:00Z'))/864e5);
+  const tot=D.files.length,vid=D.files.filter(f=>f.ty==='VIDEO').length,ag=new Set(D.files.map(f=>f.ag)).size;
+  $('kpis').innerHTML=[['RILASCI',R.length],['FILE PUBBLICATI',tot],['VIDEO',vid],['AGENZIE',ag],['ULTIMO RILASCIO',fmt(L.date),'hot']].map(k=>'<div class="kpi '+(k[2]||'')+'"><small class="mono">'+k[0]+'</small><b>'+k[1]+'</b></div>').join('');
+  const fresh=days<=14,feat=D.files.filter(f=>f.rel===L.n&&f.feat),list=(feat.length?feat:D.files.filter(f=>f.rel===L.n)).slice(0,6);
+  $('latest').innerHTML='<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap">'+(fresh?'<span class="badge mono"><i></i>NUOVO</span>':'<span class="kick mono">ULTIMO RILASCIO</span>')+'<span class="mono" style="font-size:12px;color:#CFC3A3">'+(days<=0?'OGGI':days===1?'IERI':days+' GIORNI FA')+'</span></div>'+
+    '<h2 style="font-size:30px;margin-top:14px">Tranche n. '+L.n+' · '+fmt(L.date)+'</h2>'+
+    '<div class="chips"><span class="chip">'+L.count+' file</span>'+(L.pdf?'<span class="chip">'+L.pdf+' documenti</span>':'')+(L.video?'<span class="chip">'+L.video+' video</span>':'')+(L.img?'<span class="chip">'+L.img+' immagini</span>':'')+L.agencies.map(a=>'<span class="chip">'+esc(a[0])+' · '+a[1]+'</span>').join('')+'</div>'+
+    '<div class="mono" style="font-size:11px;letter-spacing:.12em;color:#CFC3A3;margin-top:6px">'+(feat.length?'I FILE IN EVIDENZA':'ALCUNI FILE DEL RILASCIO')+'</div>'+
+    '<div class="flist">'+list.map(row).join('')+'</div>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><button class="btn pri" style="border:0;cursor:pointer" id="showlast">Tutti i '+L.count+' file del rilascio</button><a class="btn sec" href="https://www.war.gov/UFO/" target="_blank" rel="noopener">Apri su war.gov ↗</a></div>';
+  $('showlast').onclick=()=>{$('fr').value=String(L.n);sel=L.n;render();$('listtitle').scrollIntoView({behavior:'smooth'})};
+  const t0=new Date(R[R.length-1].date).getTime(),t1=new Date(L.date).getTime(),span=Math.max(1,t1-t0);
+  $('track').innerHTML='<div class="ln"></div>'+R.map(r=>'<button class="rel'+(r.n===L.n?' last':'')+'" data-n="'+r.n+'" style="left:calc(3% + '+(94*(new Date(r.date).getTime()-t0)/span).toFixed(2)+'%)"><span class="n mono">R'+String(r.n).padStart(2,'0')+'</span><span class="d"></span><span class="dt mono">'+fmt(r.date).toUpperCase()+'</span><span class="c">'+r.count+' file</span></button>').join('');
+  document.querySelectorAll('.rel').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;sel=sel===n?null:n;$('fr').value=sel?String(sel):'';render()});
+  $('fr').innerHTML='<option value="">Tutti i rilasci</option>'+R.map(r=>'<option value="'+r.n+'">R'+String(r.n).padStart(2,'0')+' · '+fmt(r.date)+'</option>').join('');
+  $('fa').innerHTML='<option value="">Tutte le agenzie</option>'+[...new Set(D.files.map(f=>f.ag))].sort().map(a=>'<option>'+esc(a)+'</option>').join('');
+  $('ft').innerHTML='<option value="">Tutti i tipi</option>'+[...new Set(D.files.map(f=>f.ty))].sort().map(a=>'<option>'+esc(a)+'</option>').join('');
+  ['q','fa','ft'].forEach(i=>$(i).oninput=render);$('fr').oninput=()=>{sel=$('fr').value?+$('fr').value:null;render()};
+  $('upd').textContent='Ultimo controllo: '+D.updated.replace('T',' ').replace('Z',' UTC')+'.';
+  render();draw();
+}
+function row(f){return '<div class="frow"><div><div class="t">'+esc(f.title)+'</div><div class="m mono">'+esc(f.ag).toUpperCase()+(f.loc&&f.loc!=='N/A'?' · '+esc(f.loc).toUpperCase():'')+(f.id&&f.id!=='N/A'?' · '+esc(f.id):'')+'</div></div><a class="go" href="'+esc(f.url)+'" target="_blank" rel="noopener">Apri il file ↗</a></div>'}
+function filt(){const q=$('q').value.trim().toLowerCase(),a=$('fa').value,t=$('ft').value;return D.files.filter(f=>(!sel||f.rel===sel)&&(!a||f.ag===a)&&(!t||f.ty===t)&&(!q||(f.title+' '+f.loc+' '+f.ag).toLowerCase().includes(q)))}
+function render(){
+  if(!D)return;const L=D.releases[0].n,F=filt();
+  document.querySelectorAll('.rel').forEach(b=>b.classList.toggle('on',+b.dataset.n===sel));
+  $('listtitle').textContent=sel?'File del rilascio R'+String(sel).padStart(2,'0'):'Tutti i file';
+  $('rows').innerHTML=F.slice(0,400).map(f=>'<tr><td class="r"><span class="rtag'+(f.rel===L?' new':'')+'">R'+String(f.rel).padStart(2,'0')+'</span></td><td>'+esc(f.title)+(f.video?' · <a href="'+esc(f.video)+'" target="_blank" rel="noopener">video ↗</a>':'')+'</td><td class="hide-s">'+esc(f.ag)+'</td><td class="hide-s mono" style="font-size:12px">'+esc(f.id&&f.id!=='N/A'?f.id:'—')+'</td><td>'+esc(f.loc&&f.loc!=='N/A'?f.loc:'—')+'</td><td class="r"><a href="'+esc(f.url)+'" target="_blank" rel="noopener">Apri ↗</a></td></tr>').join('')||'<tr><td colspan="6" class="empty">Nessun file con questi filtri.</td></tr>';
+  $('count').textContent=F.length+' FILE'+(F.length>400?' · MOSTRATI I PRIMI 400, AFFINA LA RICERCA':'');
+  draw();
+}
+// mappa
+const cv=$('map'),pop=$('pop');let pts=[],rot=-10,drag=null;
+function draw(){
+  if(!world||!window.d3)return;const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+  cv.width=W*dpr;cv.height=H*dpr;const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+  const proj=d3.geoNaturalEarth1().rotate([rot,0]).fitExtent([[10,10],[W-10,H-10]],{type:'Sphere'}),path=d3.geoPath(proj,ctx);
+  ctx.beginPath();path({type:'Sphere'});ctx.fillStyle='#061019';ctx.fill();
+  ctx.beginPath();path(d3.geoGraticule().step([30,30])());ctx.strokeStyle='rgba(127,227,214,0.07)';ctx.lineWidth=1;ctx.stroke();
+  ctx.beginPath();world.countries.forEach(c=>c.forEach(p=>path({type:'Polygon',coordinates:p})));ctx.fillStyle='#12233A';ctx.fill();
+  ctx.beginPath();path({type:'MultiLineString',coordinates:world.borders});ctx.strokeStyle='rgba(155,190,255,0.18)';ctx.stroke();
+  ctx.beginPath();path({type:'Sphere'});ctx.strokeStyle='rgba(127,227,214,0.3)';ctx.stroke();
+  pts=[];if(!D)return;const L=D.releases[0].n,g={};
+  filt().forEach(f=>{if(f.lat==null)return;const k=f.lat+','+f.lon;(g[k]=g[k]||{lat:f.lat,lon:f.lon,fs:[]}).fs.push(f)});
+  let n=0;Object.values(g).forEach(p=>{const xy=proj([p.lon,p.lat]);if(!xy)return;const last=p.fs.some(f=>f.rel===L),r=Math.min(14,3+Math.sqrt(p.fs.length)*2.2);n+=p.fs.length;
+    const col=last?'#F6B94C':'#9BBEFF',gr=ctx.createRadialGradient(xy[0],xy[1],0,xy[0],xy[1],r*2.4);gr.addColorStop(0,col+'88');gr.addColorStop(1,col+'00');
+    ctx.fillStyle=gr;ctx.beginPath();ctx.arc(xy[0],xy[1],r*2.4,0,7);ctx.fill();ctx.fillStyle=col;ctx.beginPath();ctx.arc(xy[0],xy[1],r*.55,0,7);ctx.fill();
+    pts.push({x:xy[0],y:xy[1],r:Math.max(10,r),p})});
+  $('mapinfo').textContent=n+' FILE SULLA MAPPA · TRASCINA PER RUOTARE';
+}
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,r:rot,m:0};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;drag.m=Math.max(drag.m,Math.abs(dx));rot=drag.r+dx*0.35;pop.style.display='none';draw()});
+cv.addEventListener('pointerup',e=>{const d=drag;drag=null;if(!d||d.m>4)return;const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;let best=null,bd=1e9;pts.forEach(q=>{const k=Math.hypot(q.x-x,q.y-y);if(k<q.r&&k<bd){bd=k;best=q}});
+  if(!best){pop.style.display='none';return}const fs=best.p.fs;pop.innerHTML='<div class="mono" style="font-size:11px;color:var(--mut);letter-spacing:.1em">'+esc(fs[0].loc).toUpperCase()+' · '+fs.length+' FILE</div>'+fs.slice(0,6).map(f=>'<a href="'+esc(f.url)+'" target="_blank" rel="noopener">R'+String(f.rel).padStart(2,'0')+' · '+esc(f.title)+' ↗</a>').join('')+(fs.length>6?'<div style="margin-top:6px;color:var(--mut)">…e altri '+(fs.length-6)+' nell\'elenco qui sotto</div>':'');
+  pop.style.display='block';pop.style.left=Math.min(x+12,b.width-330)+'px';pop.style.top=Math.max(8,y-20)+'px'});
+window.addEventListener('resize',draw);
+})();
+</script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "796e22ead18a4700be82ee35a0dd6e61"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
