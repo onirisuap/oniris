@@ -16,8 +16,14 @@ GEO = {
  'germany':(51.2,10.4),'netherlands':(52.2,5.3),'azerbaijan':(40.3,47.7),'baku':(40.41,49.87),'hungary':(47.2,19.5),'budapest':(47.5,19.04),'ussr':(55.8,37.6),'russia':(55.8,37.6),'soviet union':(55.8,37.6),'nepal':(28.2,84.1),'ladakh':(34.2,77.6),'sikkim':(27.5,88.5),'india':(22.0,79.0),'bhutan':(27.5,90.4),'bhutam':(27.5,90.4),'zimbabwe':(-19.0,29.8),'harare':(-17.83,31.05),'australia':(-25.3,133.8),'brazil':(-10.0,-52.0),'bahia':(-12.6,-41.7),'iraq':(33.2,43.7),'syria':(35.0,38.5),'iran':(32.4,53.7),'middle east':(29.0,45.0),'sweden':(62.0,15.0),'japan':(36.2,138.3),'china':(35.9,104.2),'korea':(36.5,127.9),'south korea':(36.5,127.9),'canada':(56.1,-106.3),'mexico':(23.6,-102.6),'united kingdom':(54.0,-2.0),'england':(52.5,-1.5),'france':(46.6,2.4),'italy':(42.8,12.8),'spain':(40.4,-3.7),'greece':(39.1,21.8),'turkey':(39.0,35.2),'egypt':(26.8,30.8),'libya':(26.3,17.2),'israel':(31.0,34.9),'jordan':(30.6,36.2),'saudi arabia':(23.9,45.1),'kuwait':(29.3,47.5),'qatar':(25.3,51.2),'bahrain':(26.0,50.55),'united arab emirates':(23.4,53.8),'uae':(23.4,53.8),'oman':(21.5,55.9),'yemen':(15.6,48.5),'djibouti':(11.8,42.6),'somalia':(5.2,46.2),'afghanistan':(33.9,67.7),'pakistan':(30.4,69.3),'philippines':(12.9,121.8),'taiwan':(23.7,121.0),'vietnam':(14.1,108.3),'thailand':(15.9,101.0),'indonesia':(-0.8,113.9),'chile':(-35.7,-71.5),'argentina':(-38.4,-63.6),'peru':(-9.2,-75.0),'colombia':(4.6,-74.3),'venezuela':(6.4,-66.6),'cuba':(21.5,-77.8),'greenland':(72.0,-40.0),'iceland':(64.9,-19.0),'norway':(60.5,8.5),'finland':(61.9,25.7),'denmark':(56.3,9.5),'belgium':(50.5,4.5),'poland':(51.9,19.1),'ukraine':(48.4,31.2),'romania':(45.9,25.0),'kazakhstan':(48.0,66.9),'south africa':(-30.6,22.9),'nigeria':(9.1,8.7),'kenya':(-0.0,37.9),'antarctica':(-82.0,0.0),
  # Mari e oceani
  'arabian gulf':(26.5,52.0),'persian gulf':(26.5,52.0),'gulf of oman':(24.5,58.5),'strait of hormuz':(26.6,56.3),'arabian sea':(15.0,64.0),'gulf of aden':(12.5,47.5),'red sea':(20.0,38.5),'mediterranean sea':(35.0,18.0),'aegean sea':(39.0,25.0),'black sea':(43.4,34.0),'caribbean sea':(15.0,-75.0),'gulf of mexico':(25.0,-90.0),'atlantic ocean':(30.0,-45.0),'pacific ocean':(20.0,-150.0),'indian ocean':(-10.0,75.0),'east china sea':(29.0,125.0),'south china sea':(12.0,114.0),'sea of japan':(40.0,135.0),'north sea':(56.0,3.0),'baltic sea':(58.0,20.0),'bering sea':(58.0,-178.0),
+ 'centcom':(27.0,47.0),'eucom':(50.0,10.0),'africom':(5.0,20.0),'northcom':(40.0,-100.0),'indopacom':(15.0,140.0),'indo-pacom':(15.0,140.0),
+ 'gulf of america':(25.0,-90.0),'yellow sea':(35.5,123.5),'guam':(13.45,144.8),'morocco':(31.8,-7.1),'papua new guinea':(-6.3,143.9),'turkmenistan':(38.97,59.56),
+ 'northeastern united states':(42.0,-73.0),'northeastern u.s.':(42.0,-73.0),'southeastern united states':(32.0,-84.0),'southern united states':(32.0,-92.0),'midwestern united states':(41.5,-89.0),
+ 'north atlantic ocean':(40.0,-40.0),'catalina island':(33.39,-118.42),'colorado springs':(38.83,-104.82),'san fransisco':(37.77,-122.42),'san francisco':(37.77,-122.42),'boston':(42.36,-71.06),'cape kennedy':(28.4,-80.6),'washington state':(47.4,-120.5),
 }
-SKIP = {'', 'n/a', 'na', 'various', 'undated', 'unknown', 'multiple'}
+SKIP = {'', 'n/a', 'na', 'various', 'undated', 'unknown', 'multiple', 'moon', 'low earth orbit', 'low-earth orbit', 'cislunar space'}
+
+TYPES = {'VID': 'VIDEO', 'IMG': 'IMAGE', 'AUD': 'AUDIO', 'PHOTO': 'IMAGE'}
 
 def geo(loc):
     l = ' '.join(loc.lower().replace('|', ',').split()).strip(' .')
@@ -50,7 +56,7 @@ def build(text):
         url = (r.get('PDF | Image Link') or '').strip()
         if url.startswith('/'): url = 'https://www.war.gov' + url
         vid = (r.get('DVIDS Video ID') or '').strip()
-        f = {'title': title, 'ty': (r.get('Type') or '').strip().upper() or 'PDF', 'ag': (r.get('Agency') or '').strip(), 'rd': rd,
+        f = {'title': title, 'ty': TYPES.get((r.get('Type') or '').strip().upper(), (r.get('Type') or '').strip().upper() or 'PDF'), 'ag': (r.get('Agency') or '').strip(), 'rd': rd,
              'id': ' '.join((r.get('Incident Date') or '').split()), 'loc': loc, 'url': url, 'feat': (r.get('Featured') or '').strip().upper() == 'YES'}
         if vid: f['video'] = 'https://www.dvidshub.net/video/' + vid
         if g: f['lat'], f['lon'] = g
@@ -64,8 +70,8 @@ def build(text):
         fs = [f for f in files if f['rd'] == d]
         ag = {}
         for f in fs: ag[f['ag']] = ag.get(f['ag'], 0) + 1
-        rels.append({'n': num[d], 'date': d, 'count': len(fs), 'pdf': sum(f['ty'] == 'PDF' for f in fs), 'video': sum(f['ty'] == 'VIDEO' for f in fs),
-                     'img': sum(f['ty'] in ('IMAGE', 'IMG', 'PHOTO') for f in fs), 'agencies': sorted(ag.items(), key=lambda x: -x[1]), 'mapped': sum('lat' in f for f in fs)})
+        rels.append({'n': num[d], 'date': d, 'count': len(fs), 'pdf': sum(f['ty'] == 'PDF' for f in fs), 'video': sum(f['ty'] == 'VIDEO' for f in fs), 'audio': sum(f['ty'] == 'AUDIO' for f in fs),
+                     'img': sum(f['ty'] == 'IMAGE' for f in fs), 'agencies': sorted(ag.items(), key=lambda x: -x[1]), 'mapped': sum('lat' in f for f in fs)})
     return {'updated': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'source': 'https://www.war.gov/UFO/',
             'releases': rels, 'files': files}, sorted(unknown)
 
