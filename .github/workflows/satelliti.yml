@@ -1,0 +1,41 @@
+name: Aggiorna satelliti
+
+on:
+  schedule:
+    - cron: '41 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  aggiorna:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Scarica le orbite da CelesTrak
+        run: python scripts/satelliti.py out
+      - name: Libreria per il calcolo delle orbite (solo la prima volta)
+        run: |
+          if [ ! -f satellite.min.js ]; then
+            curl -fsSL https://cdn.jsdelivr.net/npm/satellite.js@5.0.0/dist/satellite.min.js -o satellite.min.js
+            git config user.name "ONIRIS bot"
+            git config user.email "onirisuap@users.noreply.github.com"
+            git add satellite.min.js
+            git commit -m "Libreria satellite.js 5.0.0 (licenza MIT)"
+            git push
+          fi
+      - name: Pubblica le orbite sul ramo dati
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd out
+          git init -q -b dati
+          git config user.name "ONIRIS bot"
+          git config user.email "onirisuap@users.noreply.github.com"
+          git add satelliti.json
+          git commit -q -m "Orbite dei satelliti $(date -u +%Y-%m-%dT%H:%MZ) [CF-Pages-Skip]"
+          git push -f -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" dati
