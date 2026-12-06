@@ -62,6 +62,14 @@ def messaggio(n, f, g):
             % (e(f['titolo']), g + 1, e(titolo), e(paragrafi[0]), '<a href="%s">Leggi il documento completo</a>' % SITO))
 
 
+def avviso_scorte(fascicoli, giorno):
+    # quando restano meno di 10 giorni di fascicoli, il giro finisce in errore: GitHub manda un'email e il giro si vede rosso
+    fine = max(date.fromisoformat(f['da']) for f in fascicoli) + timedelta(days=7)
+    resto = (fine - giorno).days
+    if resto <= 10:
+        sys.exit('ATTENZIONE: i fascicoli pronti finiscono tra %d giorni (%s). È ora di preparare il prossimo blocco.' % (max(resto, 0), fine - timedelta(days=1)))
+
+
 def main(percorso, cartella):
     fascicoli = json.load(open(percorso, encoding='utf-8'))['fascicoli']
     os.makedirs(cartella, exist_ok=True)
@@ -96,4 +104,6 @@ def main(percorso, cartella):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1] if len(sys.argv) > 1 else 'fascicoli.json', sys.argv[2] if len(sys.argv) > 2 else 'out')
+    _p = sys.argv[1] if len(sys.argv) > 1 else 'fascicoli.json'
+    main(_p, sys.argv[2] if len(sys.argv) > 2 else 'out')
+    avviso_scorte(json.load(open(_p, encoding='utf-8'))['fascicoli'], oggi_roma())
