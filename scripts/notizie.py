@@ -47,9 +47,13 @@ FEED = [
     ('la Repubblica', 'https://www.repubblica.it/rss/scienze/rss2.0.xml', 'gio', 'it', False),
     ('The Debrief', 'https://thedebrief.org/feed/', 'spe', 'en', False),
 ]
-PAROLE = re.compile(r"\b(UAPs?|UFOs?|OVNIs?|ovnis?|unidentified anomalous|unidentified aerial|AARO|flying saucers?|"
-                    r"dischi? volant[ei]|soucoupes? volantes?|PAN\b.{0,20}GEIPAN|GEIPAN|extraterrestr\w*|aliens?\b.{0,40}(Pentagon|Congress|government|files?)|"
-                    r"fenomeni aerei non identificati|phénomènes aérospatiaux non identifiés|non-human intelligence|PURSUE)\b", re.I)
+# parole che bastano da sole (cercate solo nel titolo)
+PAROLE = re.compile(r"\b(UAPs?|UFOs?|OVNIs?|AARO|GEIPAN|unidentified anomalous|unidentified aerial|non-human intelligence|"
+                    r"fenomeni aerei non identificati|phénomènes aérospatiaux non identifiés|PURSUE program)\b", re.I)
+# rubriche di opinione e podcast: restano fuori, noi teniamo solo articoli di cronaca
+PODCAST = re.compile(r'/podcasts?[-/]|/opinion/|/commento/', re.I)
+# sezioni dei siti dedicate solo al tema (lì non serve la parola nel titolo)
+SEZIONE = re.compile(r'/ufos?/', re.I)
 # titoli che citano la sigla ma parlano d'altro
 ESCLUDI = re.compile(r'\b(UFO (?:FC|Robot|361|Sweden)|Space ?X|Starliner)\b', re.I)
 CAT = [('doc', r'declassif|desecret|release[sd]?\b|files?\b|documents?|records?|archiv|FOIA|PURSUE|tranche|rilasc|pubblica'),
@@ -126,6 +130,12 @@ def chiave(url):
     return hashlib.sha1((p.netloc.replace('www.', '') + p.path.rstrip('/')).lower().encode()).hexdigest()[:12]
 
 
+def valida(titolo, link, dedicato=False):
+    if ESCLUDI.search(titolo) or PODCAST.search(link):
+        return False
+    return bool(dedicato or SEZIONE.search(link) or PAROLE.search(titolo))
+
+
 def categoria(s):
     for c, rx in CAT:
         if re.search(rx, s, re.I):
@@ -168,7 +178,8 @@ def messaggio(v):
 def main(cartella):
     os.makedirs(cartella, exist_ok=True)
     pn, pi = os.path.join(cartella, 'notizie.json'), os.path.join(cartella, 'inviati.json')
-    vecchie = {v['id']: v for v in carica(pn, {}).get('voci', [])}
+    # anche le notizie già salvate ripassano dal filtro, così una regola nuova pulisce l'elenco
+    vecchie = {v['id']: v for v in carica(pn, {}).get('voci', []) if valida(v['t'], v['u'], v.get('k'))}
     primo_giro = not os.path.exists(pi)
     inviati = set(carica(pi, []))
     ora = datetime.now(timezone.utc)
@@ -185,14 +196,16 @@ def main(cartella):
         for titolo, link, quando, desc in voci:
             if not titolo or not link.startswith('http') or not quando or quando < limite or quando > ora + timedelta(hours=2):
                 continue
-            if ESCLUDI.search(titolo) or not (tutto or PAROLE.search(titolo) or PAROLE.search(desc)):
+            if not valida(titolo, link, tutto):
                 continue
             k = chiave(link)
             if k in nuove or k in vecchie:
                 continue
             s = titolo + ' ' + desc
-            nuove[k] = {'id': k, 't': titolo, 'u': link, 'f': nome, 'r': rel, 'z': zona(s), 'c': categoria(titolo + ' ' + desc[:200]),
+            nuove[k] = {'id': k, 't': titolo, 'u': link, 'f': nome, 'r': rel, 'z': zona(titolo), 'c': categoria(titolo + ' ' + desc[:200]),
                         'd': iso(quando), 'l': lingua}
+            if tutto:
+                nuove[k]['k'] = 1
             prese += 1
         print('  %-20s %3d voci nel feed, %d nuove su UFO/UAP' % (nome, len(voci), prese))
     if ok < 3:
