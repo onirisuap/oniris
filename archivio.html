@@ -30,6 +30,27 @@ button,input{font-family:Inter,system-ui,sans-serif}
  div[style*="minmax(min(240px"]{grid-auto-flow:column;grid-template-columns:none !important;grid-auto-columns:minmax(230px,1fr);overflow-x:auto;scrollbar-width:none}
 }
 @media (max-width: 900px){article.side{display:flex !important;top:auto !important;left:12px !important;right:12px !important;bottom:12px !important;width:auto !important;max-height:62vh;z-index:6 !important;box-shadow:0 -10px 40px #000A}}
+@media (max-width: 900px){.zoomctl{right:12px !important;top:124px !important;transform:none !important}}
+@media (max-width: 900px){
+ header,header>div:first-child{flex-wrap:wrap !important;height:auto !important;min-height:64px;row-gap:0 !important;padding-top:10px !important}
+ header nav{display:flex !important;order:9;flex:1 1 100% !important;flex-wrap:nowrap !important;overflow-x:auto;gap:20px !important;padding:12px 0 12px !important;white-space:nowrap;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+ header nav::-webkit-scrollbar{display:none}
+ header nav a{flex:none}
+ header>a:first-child,header>div:first-child>a:first-child{margin-right:auto}
+ header .sup{display:none !important}
+}
+@media (max-width: 900px){div[style*="letter-spacing: 0.22em; color: #7FE3D6;"]{display:none !important}}
+@media (max-width: 700px){
+ table[style*="min-width: 960px"]{min-width:0 !important}
+ table[style*="min-width: 960px"] thead{display:none}
+ table[style*="min-width: 960px"] tr{display:grid;grid-template-columns:64px minmax(0,1fr);padding:10px 0}
+ table[style*="min-width: 960px"] td{display:block;padding:3px 6px !important;text-align:left !important}
+ table[style*="min-width: 960px"] td:first-child{grid-row:span 5;font-size:18px !important}
+ [style*="flex: 999 1"]{flex-basis:100% !important}
+ [style*="grid-template-columns: 170px 1fr"],[style*="grid-template-columns: 130px 120px 1fr"]{grid-template-columns:minmax(0,1fr) !important;gap:6px !important}
+ div[style*="justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 10px"]>span:not(:first-child):not(:last-child){display:none}
+ div[style*="flex: none; width: 160px"]{width:auto !important}
+}
 @media (max-width: 700px){header a[href*="sostieni"]{display:none !important} header{gap:12px !important}}
 </style>
 <noscript><style>#app{display:none}</style></noscript>
