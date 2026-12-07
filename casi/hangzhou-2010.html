@@ -32,7 +32,7 @@ main{max-width:860px;margin:0 auto;padding:48px 24px 96px}
 .crumb{font-size:13px;color:#93A3BC;margin-bottom:28px}.crumb a{color:#93A3BC}
 .kick{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.16em;color:#7FE3D6}
 h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(32px,5vw,50px);line-height:1.08;font-weight:600;margin:14px 0 16px}
-h2{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:600;margin:44px 0 12px}
+h2{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:600;margin:44px 0 12px;scroll-margin-top:84px}
 p,li{font-size:16px;line-height:1.7;color:#C9D4E5}
 .lead{font-size:19px;color:#E6EDF7}
 .meta{font-family:'JetBrains Mono',monospace;font-size:13px;color:#93A3BC;display:flex;flex-wrap:wrap;gap:8px 18px}
@@ -47,6 +47,15 @@ ul.list{padding:0;list-style:none;display:grid;gap:0;margin:0}
 ul.list li{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid #172233;padding:10px 0;font-size:15px}
 ul.list li span{color:#93A3BC;font-family:'JetBrains Mono',monospace;font-size:12px;white-space:nowrap}
 .note{font-size:14px;color:#93A3BC}
+.skyw{margin:20px 0 10px;border:1px solid #1A2840;border-radius:14px;background:#060C15;padding:14px}
+.skyw canvas{display:block;width:100%}
+.skyctl{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-top:12px}
+.skyctl input{flex:1 1 240px;height:44px;margin:0;accent-color:#7FE3D6}
+.skyctl output{font-family:'JetBrains Mono',monospace;font-size:18px;color:#E6EDF7;min-width:96px}
+.skyctl button{background:none;border:1px solid #22314A;color:#C9D4E5;border-radius:8px;min-height:40px;padding:0 14px;font:inherit;font-size:13px;cursor:pointer}
+.skyctl button:hover{border-color:#7FE3D6;color:#E6EDF7}
+.skys{font-family:'JetBrains Mono',monospace;font-size:12px!important;line-height:1.6!important;color:#93A3BC!important;margin:10px 0 0}
+.skyn{font-size:14px!important;color:#93A3BC!important;margin:8px 0 0}
 footer{border-top:1px solid #172233;padding:24px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.08em;color:#7D8BA1}
 
 @media (max-width:560px){ul.list li{flex-direction:column;gap:2px}}
@@ -63,7 +72,7 @@ footer{border-top:1px solid #172233;padding:24px;text-align:center;font-family:'
 <body>
 <header>
 <a class="logo" href="/" aria-label="ONIRIS, pagina iniziale"><svg width="30" height="30" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="6" fill="none" stroke="#7FE3D6" stroke-width="2"/><ellipse cx="17" cy="17" rx="15" ry="6" fill="none" stroke="#7FE3D6" stroke-width="1.2" transform="rotate(-24 17 17)"/><circle cx="29" cy="11" r="2" fill="#F6B94C"/></svg><span>ONIRIS</span></a>
-<nav aria-label="Principale"><a href="/">Atlante</a><a class="on" href="/archivio.html">Archivio</a><a href="/documenti.html">Documenti</a><a href="/pursue.html">PURSUE</a><a href="/fascicolo.html">Fascicolo</a><a href="/notizie.html">Notizie</a><a href="/cielo.html">Cielo</a><a href="/metodo.html">Il metodo</a></nav>
+<nav aria-label="Principale"><a href="/">Atlante</a><a class="on" href="/archivio.html">Archivio</a><a href="/italia/">Italia</a><a href="/documenti.html">Documenti</a><a href="/pursue.html">PURSUE</a><a href="/fascicolo.html">Fascicolo</a><a href="/notizie.html">Notizie</a><a href="/cielo.html">Cielo</a><a href="/metodo.html">Il metodo</a></nav>
 <div class="cta"><a class="tg" href="https://t.me/onirisuap" target="_blank" rel="noopener">Telegram</a></div>
 </header>
 <main>
@@ -74,6 +83,16 @@ footer{border-top:1px solid #172233;padding:24px;text-align:center;font-family:'
 <div class="chips"><span class="chip" style="color:#8FA8FF;background:#8FA8FF1A;border:1px solid #8FA8FF40">DIBATTUTO</span><span class="chip" style="color:#C9D4E5;border:1px solid #22314A">LUCI NEL CIELO</span></div>
 <h2>Cosa è successo</h2>
 <p class="lead">L&#x27;aeroporto viene chiuso per circa un&#x27;ora dopo l&#x27;avvistamento di un oggetto luminoso e i voli sono dirottati.</p>
+<h2 id="cielo">Com'era il cielo</h2>
+<p>Il 7 luglio 2010 a Hangzhou il Sole tramontava alle 19:04 e tornava a sorgere alle 5:03 del mattino dopo. La Luna, calante e illuminata al 21%, sorgeva all&#x27;1:15. Tra i pianeti più luminosi, Venere, molto luminosa, si vedeva dopo il tramonto verso ovest, fino alle 21:04; Giove si vedeva dalle 23:34 fino all&#x27;alba; Marte si vedeva dopo il tramonto verso ovest, fino alle 21:54; Saturno si vedeva dopo il tramonto verso sud-ovest, fino alle 22:34.</p>
+<div class="skyw" id="skyw" hidden data-t0="1278511200000" data-off="[[0,480]]" data-lat="30.23" data-lon="120.43">
+<canvas id="skyc" role="img" aria-label="Mappa del cielo calcolata per il luogo del caso"></canvas>
+<div class="skyctl"><output id="skyo" for="skyr">22:00</output><input type="range" id="skyr" min="-72" max="72" step="1" value="0" aria-label="Ora locale, dodici ore prima e dopo"><button type="button" id="skyb" hidden>Torna all'ora iniziale</button></div>
+<p class="skys" id="skys" aria-live="polite"></p>
+<p class="skyn">La scheda non indica l&#x27;ora: il cielo qui sotto è quello delle 22. Sposta il cursore per vedere le ore prima e dopo.</p>
+</div>
+<p class="note">Calcolo astronomico di ONIRIS con formule a bassa precisione: le posizioni hanno un errore di circa un grado. Mostra cosa c'era in cielo in quel luogo e in quel momento, non spiega da solo il caso. Per il cielo di stanotte c'è la pagina <a href="/cielo.html">Cielo</a>.</p>
+<script src="/astro.js" defer></script><script src="/cielo-caso.js" defer></script>
 <h2>La fonte</h2>
 <div class="box"><p>Comunicati delle autorità cinesi.</p><p class="note">Per questo caso non conosciamo un documento ufficiale consultabile online. Se ne conosci uno, <a href="mailto:onirisuap@gmail.com">scrivici</a>.</p></div>
 <div class="btns"><a class="btn pri" href="/#hangzhou">Vedi il caso sul globo</a><a class="btn" href="https://t.me/onirisuap_discussioni" target="_blank" rel="noopener">Discutine su Telegram</a></div>
