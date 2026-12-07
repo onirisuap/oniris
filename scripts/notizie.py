@@ -30,7 +30,8 @@ FEED = [
     ('The Guardian', 'https://www.theguardian.com/world/ufos/rss', 'gio', 'en', True),
     ('BBC News', 'https://feeds.bbci.co.uk/news/world/rss.xml', 'gio', 'en', False),
     ('BBC News', 'https://feeds.bbci.co.uk/news/science_and_environment/rss.xml', 'gio', 'en', False),
-    ('NewsNation', 'https://www.newsnationnow.com/space/ufo/feed/', 'gio', 'en', True),
+    # la sezione UFO di NewsNation dà spazio anche a testimonianze e ipotesi non verificate: la teniamo tra le fonti da verificare
+    ('NewsNation', 'https://www.newsnationnow.com/space/ufo/feed/', 'spe', 'en', True),
     ('The Hill', 'https://thehill.com/policy/defense/feed/', 'gio', 'en', False),
     ('Breaking Defense', 'https://breakingdefense.com/feed/', 'gio', 'en', False),
     ('Defense News', 'https://www.defensenews.com/arc/outboundfeeds/rss/', 'gio', 'en', False),
@@ -172,7 +173,7 @@ def messaggio(v):
     d = datetime.fromisoformat(v['d'].replace('Z', '+00:00'))
     lingua = {'en': ' · in inglese', 'fr': ' · in francese'}.get(v['l'], '')
     return ('🛰 <b>%s</b>\n%s · %d %s %d%s\n\n<a href="%s">Leggi alla fonte</a>  ·  <a href="%s">Tutte le notizie su ONIRIS</a>'
-            % (html.escape(v['t']), html.escape(v['f']), d.day, MESI[d.month - 1], d.year, lingua, html.escape(v['u'], quote=True), SITO))
+            % (html.escape(v['t'], quote=False), html.escape(v['f'], quote=False), d.day, MESI[d.month - 1], d.year, lingua, html.escape(v['u'], quote=True), SITO))
 
 
 def main(cartella):
@@ -180,6 +181,9 @@ def main(cartella):
     pn, pi = os.path.join(cartella, 'notizie.json'), os.path.join(cartella, 'inviati.json')
     # anche le notizie già salvate ripassano dal filtro, così una regola nuova pulisce l'elenco
     vecchie = {v['id']: v for v in carica(pn, {}).get('voci', []) if valida(v['t'], v['u'], v.get('k'))}
+    affid = {nome: rel for nome, _, rel, _, _ in FEED}
+    for v in vecchie.values():  # se cambiamo l'affidabilità di una fonte, vale anche per le notizie già salvate
+        v['r'] = affid.get(v['f'], v['r'])
     primo_giro = not os.path.exists(pi)
     inviati = set(carica(pi, []))
     ora = datetime.now(timezone.utc)
